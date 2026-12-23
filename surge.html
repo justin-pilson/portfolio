@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surge case study | byjustin.</title>
+<meta name="description" content="How Justin Pilson designed Surge, an AI manager that finds, negotiates, and tracks brand deals for creators.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Newake Demo';src:local('Newake Demo'),local('NewakeDemo'),local('NewakeDemo-Regular'),local('Newake Demo Regular')}
+@font-face{font-family:'League Spartan';src:url(/assets/surge/spartan.woff2) format('woff2');font-weight:100 900;ascent-override:82%;descent-override:18%;line-gap-override:0%}
+@font-face{font-family:Manrope;src:url(/assets/surge/manrope.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:'Plus Jakarta Sans';src:url(/assets/surge/jakarta.woff2) format('woff2');font-weight:200 800}
+:root{color-scheme:dark;--bg:#1B1D1D;--ink:#F6F8FF;--mut:#B8BEC4;--dim:#7F8789;--g:#23CE6B;--line:#2F3636;--card:#232929;--red:#E5484D;--dark:#10201A;--head:'Newake Demo','League Spartan',system-ui,sans-serif;--ui:'Plus Jakarta Sans',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background:var(--bg);color:var(--mut);font:400 16px/1.6 Manrope,system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,.num{font-family:var(--head);font-weight:800;font-synthesis:none;letter-spacing:-.03em;color:var(--ink);margin:0}
+h3{margin:0;font:700 17px/1.35 Manrope,sans-serif;letter-spacing:-.015em;color:var(--ink)}
+p{margin:0;text-wrap:pretty}b{color:var(--ink);font-weight:700}.k{color:var(--g)}a{color:inherit}img,video,canvas{display:block;max-width:100%}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--g);outline-offset:3px;border-radius:6px}
+.star{fill:var(--g);flex:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:11px;border:0;background:var(--g);color:var(--dark);font-weight:700;font-size:15px;text-decoration:none;transition:background .2s}.btn:hover{background:#3EDB80}.btn.q{background:var(--card);color:var(--ink)}.btn.q:hover{background:#2F3737}
+.fig{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);position:relative}
+.cap{font-size:14px;color:var(--dim);margin-top:12px;line-height:1.5}
+.js [data-r]{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*70ms)}.js [data-r].in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js [data-r]{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="s" viewBox="0 0 24 24"><path d="M12 0 15.2 8.8 24 12 15.2 15.2 12 24 8.8 15.2 0 12 8.8 8.8Z"/></symbol>
+<symbol id="g-cut" viewBox="0 0 24 24"><g fill="none" stroke-width="4.4" transform="rotate(-90 12 12)"><circle cx="12" cy="12" r="9" pathLength="100" stroke="currentColor" stroke-dasharray="70 30" stroke-dashoffset="-30"/><circle cx="12" cy="12" r="9" pathLength="100" stroke="#E5484D" stroke-dasharray="30 70"/></g></symbol>
+<symbol id="g-lost" viewBox="0 0 24 24"><g fill="#6B7476"><circle cx="4" cy="4" r="2.3"/><circle cx="12" cy="4" r="2.3"/><circle cx="20" cy="4" r="2.3"/><circle cx="4" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="4" cy="20" r="2.3"/><circle cx="12" cy="20" r="2.3"/><circle cx="20" cy="20" r="2.3"/></g><circle cx="20" cy="12" r="3.4" fill="#23CE6B"/></symbol>
+<symbol id="g-price" viewBox="0 0 24 24"><g fill="currentColor"><rect x="1" y="15" width="5" height="8" rx="1.5"/><rect x="9.5" y="10" width="5" height="13" rx="1.5"/></g><rect x="18.5" y="1.5" width="4.6" height="21" rx="1.5" fill="none" stroke="#23CE6B" stroke-width="1.7" stroke-dasharray="3 2.2"/></symbol>
+</svg>
+
+<style>
+nav{position:sticky;top:0;z-index:20;height:60px;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(18px,3vw,40px);background:var(--bg)}
+nav>a{font:800 25px/1 var(--head);font-synthesis:none;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}nav>a span{color:#7D8283}
+nav div{display:flex;gap:4px}nav div a{font-size:15px;font-weight:600;line-height:40px;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--ink)}nav div a:hover{background:var(--card)}
+/* full screen video, with the page curving up over its bottom edge */
+#hero{position:relative;width:100%;height:max(40vw,min(56.25vw + clamp(28px,5.3vw,76px),100svh + 16px));overflow:hidden}#hero video{width:100%;height:100%;object-fit:cover;object-position:50% 80%;display:block}
+#curve{position:absolute;left:-15%;right:-15%;bottom:-1px;height:clamp(44px,8.6vw,124px);border-radius:50% 50% 0 0/100% 100% 0 0;background:var(--g);overflow:hidden}#curve::before{content:"";position:absolute;inset:clamp(3px,.42vw,6px) 0 0;border-radius:inherit;background:var(--bg)}
+@media (max-width:640px){nav div a{padding:0 9px}}
+</style>
+<nav aria-label="Site"><a href="/home" aria-label="byjustin home"><span>by</span>justin.</a><div><a href="/home">home</a><a href="https://byjustin.ca/about">about</a><a href="https://drive.google.com/file/d/1gdgLBwaRj04qK1fw4jrW-5TSiiwJyPgr/view?usp=drive_link">resume</a></div></nav>
+<div id="hero"><video id="v" muted loop playsinline autoplay preload="auto" poster="/assets/surge/video-poster.jpg" aria-label="A 25 second silent video. A Nike email gets buried under thousands of others. A manager can take 30%. Surge reads the inbox, finds the real brand deals, writes back to Nike asking for more, negotiates from $2,400 to $3,200, checks the content, and the creator keeps all of it."><source src="/assets/surge/surge-video-phone.mp4" type="video/mp4" media="(max-width: 640px)"><source src="/assets/surge/surge-video.mp4" type="video/mp4"></video><div id="curve" aria-hidden="true"></div></div>
+
+<style>
+.page{display:grid;grid-template-columns:minmax(0,840px) 160px;gap:0 72px;width:min(1072px,100% - 48px);margin:0 auto}
+main{grid-column:1}
+#toc{grid-column:2;grid-row:1}#toc nav,#toc ol{margin:0}#toc ol{position:sticky;top:104px;list-style:none;padding:0 0 0 24px;margin-top:64px;font-size:14px}
+#toc ol::before{content:"";position:absolute;left:5px;top:15px;bottom:15px;width:1px;background:var(--line)}#toc li{position:relative}
+#toc a{display:block;padding:5px 0;line-height:20px;text-decoration:none;color:var(--dim);transition:color .2s}#toc a:hover{color:var(--ink)}#toc a[aria-current]{color:var(--ink);font-weight:700}
+#toc li::before{content:"";position:absolute;left:-21px;top:12.5px;width:5px;height:5px;border-radius:50%;background:#4A5252;transition:background .3s}#toc li.past::before{background:var(--g)}
+#mark{position:absolute;left:-2.5px;top:7px;width:16px;height:16px;transition:transform .5s cubic-bezier(.3,.9,.3,1);background:var(--bg)}
+#now{display:none}
+section{padding:0 0 128px}#overview{padding-top:30px}
+.open{margin-bottom:28px}.open::before{content:"";display:block;height:46px;margin-bottom:34px;--b:#4C5656;background:radial-gradient(circle,var(--b) 3.6px,#0000 4.2px) 0 0/12px 12px repeat-x,radial-gradient(circle,var(--b) 2.7px,#0000 3.3px) 0 12px/12px 12px repeat-x,radial-gradient(circle,var(--b) 1.7px,#0000 2.3px) 0 23px/12px 12px repeat-x,radial-gradient(circle,var(--b) .9px,#0000 1.4px) 0 34px/12px 12px repeat-x}
+.open h2{font-size:clamp(40px,5vw,54px);line-height:1;display:flex;align-items:center;gap:16px}.open h2 svg{width:.52em;height:.52em}
+.lead{font-size:20px;line-height:1.55;color:var(--ink);max-width:34em}.body{max-width:41em;font-size:16.5px}.lead+.body{margin-top:18px}.body+.body{margin-top:14px}
+.two{display:grid;grid-template-columns:232px minmax(0,1fr);gap:10px 32px;margin:72px 0 32px}.two h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}.two .body{max-width:none}
+@media (max-width:980px){.page{display:block;width:min(840px,100% - 40px)}#toc{display:contents}#toc ol{display:none}
+div#pin{--bar:98px}#now{display:block;position:sticky;top:60px;z-index:15;background:var(--bg);margin:0 -20px;padding:0 20px;border-bottom:1px solid var(--line);font-size:14px}#now summary{list-style:none;display:flex;align-items:center;gap:10px;height:46px;cursor:pointer;color:var(--ink);font-weight:700}#now summary::-webkit-details-marker{display:none}#now summary svg{width:13px;height:13px}#now summary i{margin-left:auto;font-style:normal;font-weight:500;color:var(--dim)}#now div{display:grid;grid-template-columns:1fr 1fr;padding-bottom:12px}#now div a{line-height:44px;text-decoration:none}#now div a[aria-current]{color:var(--g)}html{scroll-padding-top:120px}}
+@media (max-width:680px){.two{grid-template-columns:1fr;margin:52px 0 26px}section{padding:0 0 88px}.lead{font-size:18.5px}.body{font-size:16px}}
+</style>
+<div class="page">
+<div id="toc" aria-label="On this page"><details id="now"><summary><svg class="star" aria-hidden="true"><use href="#s"/></svg><span id="nowt">Overview</span><i id="nown"></i></summary><div id="nowl"></div></details><ol id="tocl"></ol></div>
+<main>
+
+<style>
+#overview h1{font-size:clamp(34px,4.6vw,50px);line-height:1.04;max-width:13em;text-wrap:balance}#overview h1 em{font-style:normal;color:var(--g)}
+#overview .lead{margin-top:20px}
+.meta{display:grid;grid-template-columns:.8fr 1.15fr 1.7fr .5fr;gap:24px;margin:36px 0 0;padding:22px 0;border-block:1px solid var(--line);font-size:15px;line-height:1.45}.meta dt{color:var(--dim);font-size:14px;margin-bottom:4px}.meta dd{margin:0;color:var(--ink);font-weight:600}.meta dd i{display:block;font-style:normal;color:var(--g)}
+.glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:40px}.glance svg{width:100%;height:auto;display:block;margin-bottom:18px}.glance p{font-size:15px;margin-top:5px}
+@media (max-width:680px){.meta{grid-template-columns:1fr 1fr}.glance{grid-template-columns:1fr;gap:34px}.glance svg{max-width:300px}}
+@keyframes bl{50%{opacity:.35}}
+</style>
+<section id="overview" data-t="Overview">
+  <h1>An AI manager for creators that <em>doesn’t take 30%</em></h1>
+  <p class="lead">Surge <b class="k">takes over the brand deal side of being a creator</b>. It connects to your inbox, picks out the emails that are actually from brands, negotiates the price, and keeps track of everything until you’ve been paid.</p>
+  <p class="body">I’d <b class="k">dealt with this problem twice</b> before we started, first as a creator managing my own deals and then as a talent manager handling them for other people. We built Surge for BizTech’s Kickstart competition, where <b class="k">I did the research and design</b> while my team worked on the development side.</p>
+  <dl class="meta"><div><dt>Role</dt><dd>Product Designer</dd></div><div><dt>Development</dt><dd>Achilles, Matthew, and Saketh</dd></div><div><dt>Result</dt><dd>Best Startup for Content Creators<i>BizTech Kickstart 2026</i></dd></div><div><dt>Tool</dt><dd>Figma</dd></div></dl>
+  <div class="glance">
+    <div data-r><svg viewBox="0 0 250 96" id="gl1" aria-hidden="true"></svg><h3>The problem</h3><p>Creators have to sort through a packed inbox on their own or give a manager up to 30% of the deal to do it.</p></div>
+    <div data-r style="--d:1"><svg viewBox="0 0 250 96" id="gl2" aria-hidden="true"></svg><h3>What I found</h3><p>The creators I interviewed kept bringing up how much managers take, missed emails, and not knowing what to charge.</p></div>
+    <div data-r style="--d:2"><svg viewBox="0 0 250 96" id="gl3" aria-hidden="true"></svg><h3>What we made</h3><p>Surge finds the offers in a creator’s inbox and negotiates them. The creator always approves the final terms.</p></div>
+  </div>
+</section>
+
+<style>
+#life{padding:34px 32px 30px}.days{position:relative;height:176px}.days>i{position:absolute;top:86px;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#566060}.days>div{position:absolute;top:86px}.days>div::before{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--ink)}.days>div::after{content:"";position:absolute;left:-.5px;width:1px;height:22px;background:#566060;top:12px}.days>div.up::after{top:-34px}
+.days span{position:absolute;left:0;top:42px;transform:translateX(-7px);white-space:nowrap;font-size:15px;font-weight:700;color:var(--ink);line-height:1.35}.days span small{display:block;font-size:13px;font-weight:500;color:var(--dim)}.days .up span{top:auto;bottom:40px}.days .end span{transform:translateX(calc(-100% + 7px));text-align:right}.days .paid::before{background:var(--g)}.days .paid span{color:var(--g)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.num{font-size:58px;line-height:1;color:var(--g);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.ticks{display:flex;gap:2px;height:20px;margin:14px 0 16px}.ticks i{flex:1;border-radius:1px;background:#39413F;transform-origin:bottom}.ticks i.on{background:var(--g)}
+.js [data-r] .ticks i{transform:scaleY(.15);transition:transform .5s cubic-bezier(.2,1.2,.4,1);transition-delay:calc(var(--i)*10ms)}.js [data-r].in .ticks i{transform:none}
+.stats h3{font-size:16.5px}.stats small{display:block;font-size:13px;color:var(--dim);margin-top:6px;line-height:1.45}.stats+.body{margin-top:36px}
+@media (max-width:680px){.stats{grid-template-columns:1fr;gap:44px}#life{padding:26px 24px}.days{height:auto;display:grid;gap:20px;padding-left:28px}.days>i{display:none}.days::before{content:"";position:absolute;left:6px;top:8px;bottom:26px;width:1px;background:#566060}.days>div{position:relative;top:0;left:0!important}.days>div::before{left:-28px;top:5px}.days>div::after{display:none}.days span,.days .up span,.days .end span{position:static;transform:none;text-align:left;display:block}}
+</style>
+<section id="problem" data-t="Problem">
+  <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Problem</h2></div>
+  <p class="lead" data-r>If you’ve never done a brand deal, almost all of it happens over email. A brand reaches out, and what looks like a quick collab <b class="k">turns into weeks of messages</b> about price, deliverables, deadlines, and how they’re allowed to use the content.</p>
+  <p class="body" data-r>I did this for almost 5 years as a creator. After spending hours on the content itself, keeping up with the emails for every deal was a complete pain. The usual way out is signing with a manager, who handles all of it <b class="k">in exchange for a percentage of whatever you make</b>.</p>
+  <div class="two" data-r><h3>What one deal looks like</h3><p class="body">Here’s the Nike deal I use as an example throughout the prototype. It takes <b class="k">about 6 weeks to go from the first email to getting paid</b>, and if you’re getting regular offers you’ll usually have a few of these overlapping.</p></div>
+  <div class="fig" id="life" data-r><div class="days" id="days"></div></div>
+  <p class="cap">There’s one dot for each day of the deal.</p>
+  <div class="two" data-r><h3>How common this is</h3><p class="body">I wanted to know how far this went past my own experience, so I looked for research on how creators handle their deals.</p></div>
+  <div class="stats">
+    <div data-r><div class="num" data-n="30">30%</div><div class="ticks" data-k="30"></div><h3>of a brand deal can go to a manager</h3><small>15 to 20% is more typical, with 20 to 30% at the high end (Make Influence)</small></div>
+    <div data-r style="--d:1"><div class="num" data-n="73">73%</div><div class="ticks" data-k="73"></div><h3>of creators handle everything on their own</h3><small>Survey of 5,095 creators in 2026 (CreatorIQ and influencers.club)</small></div>
+    <div data-r style="--d:2"><div class="num" data-n="62">62%</div><div class="ticks" data-k="62"></div><h3>didn’t know a brand had tried to reach them</h3><small>Survey of over 32,000 creators in India (HashFame)</small></div>
+  </div>
+  <p class="body" data-r>Put together, that’s a lot of people <b class="k">running a small business out of their inbox without any help</b>, and they’re who we ended up designing Surge for.</p>
+</section>
+
+<style>
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.finds svg{width:44px;height:44px;color:var(--ink);margin-bottom:16px;display:block}.finds h3{font-size:18px}.finds p{font-size:15px;margin-top:5px}
+.call{margin-top:52px;padding:32px 34px;border-radius:16px;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px 40px;align-items:start}.call strong{font:800 31px/1.1 var(--head);font-synthesis:none;letter-spacing:-.03em;color:var(--ink)}.call strong em{font-style:normal;color:var(--g)}.call .ticks{grid-column:1/-1;height:26px;margin:0 0 12px;gap:3px}
+.cmp{width:100%;border-collapse:collapse;font-size:15px}.cmp th{text-align:left;font-weight:600;color:var(--ink)}.cmp thead th{font-size:14px;color:var(--mut);padding:0 0 16px;width:15%;text-align:center;line-height:1.3;vertical-align:bottom}.cmp thead th:first-child{width:auto}.cmp thead svg{width:22px;height:22px;display:block;margin:0 auto 8px;color:var(--ink)}
+.cmp tbody tr{border-top:1px solid var(--line)}.cmp tbody th{padding:17px 24px 17px 0;font-size:17px;font-weight:700}.cmp tbody th span{display:block;font-weight:400;font-size:15px;line-height:1.5;color:var(--mut)}.cmp td{text-align:center}
+.cmp td i{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #525B5B}.cmp td i.y{background:var(--ink);box-shadow:none}
+.cmp .us{border-top:0}.cmp .us th,.cmp .us td{background:var(--g);color:var(--dark)}.cmp .us th{border-radius:12px 0 0 12px;padding:18px 24px 18px 20px}.cmp .us th span{color:#0F3F26}.cmp .us td:last-child{border-radius:0 12px 12px 0}.cmp .us i.y{background:var(--dark)}
+@media (max-width:760px){.finds,.call{grid-template-columns:1fr;gap:30px}.call{padding:24px 22px;gap:16px}.call strong{font-size:27px}}
+@media (max-width:680px){.cmp thead th{font-size:0;padding-bottom:10px;width:46px}.cmp thead svg{width:24px;height:24px;margin-bottom:0}.cmp tbody th{padding-right:12px}.cmp .us th{padding-left:14px}}
+</style>
+<section id="research" data-t="Research">
+  <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Research</h2></div>
+  <p class="lead" data-r>I started by listing the problems I’d run into myself and <b class="k">turning them into interview questions</b>, so I could find out which ones other creators actually had.</p>
+  <p class="body" data-r>I found people through cold outreach over email and Instagram and ended up <b class="k">interviewing around 6 creators</b>, some of them with over 500k followers. Afterwards I went through everything they’d said and looked for the themes that kept repeating.</p>
+  <div class="two" data-r><h3>What kept coming up</h3><p class="body"><b class="k">Three problems came up more than anything else</b>. I also put them into a pitch deck to explain what was going on to people who don’t know much about the creator space.</p></div>
+  <div class="finds">
+    <div data-r><svg aria-hidden="true"><use href="#g-cut"/></svg><h3>The cut is too big</h3><p>Managers take a percentage of every deal. One creator brought up paying 30%, which adds up fast when brand deals are how you make a living.</p></div>
+    <div data-r style="--d:1"><svg aria-hidden="true"><use href="#g-lost"/></svg><h3>Deals get lost</h3><p>Offers come into the same inbox as everything else, and it’s easy to miss one or reply after the brand has already moved on.</p></div>
+    <div data-r style="--d:2"><svg aria-hidden="true"><use href="#g-price"/></svg><h3>Not knowing what to charge</h3><p>There isn’t a price list to look up, which leaves most creators guessing when a brand asks for their rate.</p></div>
+  </div>
+  <div class="call" data-r><div class="ticks" data-k="8" role="img" aria-label="8 of 100 bars are green"></div><strong>Only <em>8%</em> of creators have a manager or agent</strong><p>This is from the same CreatorIQ survey. At first I was mostly thinking about creators who were unhappy with their agency, but once I looked into the numbers it was clear that <b class="k">most of them have never had one</b>. Surge also had to make sense to someone who’s never worked with a manager before.</p></div>
+  <div class="two" data-r><h3>What’s already out there</h3><p class="body">I also looked at what creators can use today, including Later, Buffer, Aspire, and GRIN. Most of these tools are built for scheduling posts or for brands running campaigns, and <b class="k">none of the ones I looked at start from the creator’s own inbox</b>.</p></div>
+  <table class="cmp" data-r><thead><tr><th><span class="sr">Option</span></th><th><svg aria-hidden="true"><use href="#g-cut"/></svg>No cut</th><th><svg aria-hidden="true"><use href="#g-lost"/></svg>Finds deals</th><th><svg aria-hidden="true"><use href="#g-price"/></svg>Negotiates</th></tr></thead><tbody id="cmp"></tbody></table>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:232px minmax(0,1fr);gap:32px;align-items:start}
+/* the versions stop just under the menu while you scroll through all three, with the next part of the page showing below them */
+#pin{margin-top:44px;--bar:60px}#pin.hold #held{position:sticky;top:calc(var(--bar) + 28px)}#pin.hold::after{content:"";display:block;height:180vh;height:180svh}
+#vers{display:flex;flex-direction:column}#vers button{background:none;border:0;border-top:1px solid var(--line);padding:16px 0;text-align:left;color:var(--dim);position:relative}#vers button:last-child{border-bottom:1px solid var(--line)}#vers strong{display:block;font-size:17px;font-weight:700}#vers span{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.3,.8,.3,1);font-size:15px;line-height:1.5;color:var(--mut)}#vers span>i{font-style:normal;overflow:hidden}#vers span>i u{text-decoration:none;display:block;padding-top:8px}#vers button:hover strong,#vers [aria-pressed=true] strong{color:var(--ink)}#vers [aria-pressed=true] span{grid-template-rows:1fr}#vers button::before{content:"";position:absolute;left:0;top:-1px;width:100%;height:2px;background:var(--g);transform:scaleX(var(--p,0));transform-origin:0 0}
+#ver{aspect-ratio:1440/1060}#ver>*{position:absolute!important;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;visibility:hidden}#ver>.on{opacity:1;visibility:visible}
+#ver .mark{inset:auto;left:21.6%;top:73.6%;width:42.8%;height:25%;border:2px solid var(--g);border-radius:10px;box-shadow:0 0 0 100vmax rgba(20,24,24,.55)}
+.row{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:20px 40px;align-items:center}.row+.row{margin-top:64px}@media (min-width:761px){.flip{grid-template-columns:minmax(0,1fr) minmax(0,310px)}.flip>:first-child{order:1}}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}.tag svg{width:16px;height:16px;color:var(--ink)}
+.row h3{font-size:22px;line-height:1.2;letter-spacing:-.025em;margin:12px 0 10px}.row p{font-size:15.5px}.row p+p{margin-top:12px}
+#find{height:300px;background:#171919}#find canvas{position:absolute;inset:0;width:100%;height:100%}#find ul{position:absolute;right:18px;top:0;bottom:0;width:max(57%,min(262px,100% - 28px));display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0;padding:0;list-style:none;font-family:var(--ui)}#find li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--ink);color:#1C2121;border-radius:12px;padding:13px 16px 13px 13px;font-size:14px;line-height:1.3;transform:translateX(26px) scale(.94);opacity:0;transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .25s}#find li.on{transform:none;opacity:1}#find li i{width:32px;height:32px;border-radius:50%;background:#272D2D;color:var(--ink);display:grid;place-items:center;font:800 11px var(--ui)}#find li b{color:inherit;display:block;font-size:15px}#find li small,#find li b{white-space:nowrap}#find li small{font-size:13px;color:#5E636B}#find li strong{font-size:18px;letter-spacing:-.03em}
+@media (max-width:1100px){#find ul{right:14px;bottom:46px}}
+#again{position:absolute;left:14px;bottom:14px;min-height:44px;background:rgba(39,45,45,.9)}
+.neg{padding:22px 24px 18px}.neg svg{width:100%;height:auto;display:block;overflow:visible;font-family:var(--ui)}.neg label{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--ink);font-weight:600;margin-top:10px}.neg output{color:var(--g);font-weight:800;font-family:var(--ui);font-size:17px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:linear-gradient(#454D4D,#454D4D) center/100% 3px no-repeat;cursor:grab;display:block}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 0 0 5px var(--card)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:0}
+.neg p{font-size:14px;color:var(--mut);min-height:44px}
+.keep{padding:26px 26px 28px}.keep>div+div{margin-top:46px}.keep p{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--ink);font-weight:600}.keep p span{font:800 24px/1 var(--ui);letter-spacing:-.04em;color:var(--ink)}.keep .bars{display:flex;gap:2px;height:44px;margin-top:12px}.keep .bars i{flex:1;border-radius:1.5px;background:var(--ink)}.keep .w i{background:var(--g)}.keep .bars i.r{background:var(--red);transition:transform .7s cubic-bezier(.5,0,.8,.5),opacity .7s;transition-delay:calc(var(--i)*22ms + 500ms)}.keep .in2 i.r{transform:translate(calc(3px + var(--i)*.35px),calc(5px + var(--i)*.95px));opacity:calc(1 - var(--i)*.028)}
+.after{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.after h3{margin-top:14px}.after p{font-size:15px;margin-top:3px}
+.quotes{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:44px;align-items:stretch}
+.qa{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;align-items:center}.qa img{width:150px;height:190px;object-fit:cover;border-radius:14px}.qa blockquote{margin:0;font-size:21px;line-height:1.36;font-weight:600;color:var(--ink);letter-spacing:-.025em}
+figcaption{font-size:14px;color:var(--dim);margin-top:12px}figcaption b{font-weight:600}
+.rest{display:flex;flex-direction:column;justify-content:space-between;gap:18px}.rest figure{margin:0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}.rest img{width:44px;height:44px;border-radius:50%;object-fit:cover}.rest blockquote{margin:0;color:var(--ink);font-weight:600;font-size:16px;line-height:1.4}.rest figcaption{margin-top:2px}
+@media (max-width:980px){.ex{grid-template-columns:200px minmax(0,1fr);gap:26px}}@media (max-width:600px){.ex{grid-template-columns:1fr;gap:32px}.ex .fig{order:-1;justify-self:center;width:min(100%,max(240px,(100svh - 440px)*1.358))}}@media (max-width:760px){.row,.after,.quotes{grid-template-columns:1fr}.quotes{gap:30px}.qa{grid-template-columns:104px minmax(0,1fr);gap:18px}.qa img{width:104px;height:140px}.qa blockquote{font-size:18px}}
+</style>
+<section id="solution" data-t="Solution">
+  <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Solution</h2></div>
+  <p class="lead" data-r><b class="k">Our first idea was an analytics dashboard</b>. It showed followers, likes, views, and earnings, and new deals got a small row near the bottom of the page.</p>
+  <p class="body" data-r>It didn’t really hold up once I compared it to the interviews, because <b class="k">none of the three problems had anything to do with analytics</b>. Creators can already see most of those stats in TikTok and Instagram anyway. We ended up cutting it and <b class="k">rebuilding the product around the deals</b>.</p>
+  <div id="pin"><div id="held"><div class="ex"><div id="vers" role="group" aria-label="Design versions" data-r></div>
+  <div class="fig" id="ver" data-r><img src="/assets/surge/v1-dashboard.webp" alt="Version 1: an analytics dashboard with new deals in a small row at the bottom" class="on"><div class="mark on" aria-hidden="true"></div><img src="/assets/surge/v2-deals.webp" alt="Version 2: a Pending Deals page with three text heavy deal cards"><div id="v3"></div></div></div>
+
+  <div class="two" data-r><h3>How Surge works</h3><p class="body">The version we landed on has <b class="k">one feature for each problem from the interviews</b>. Creators set it up once by connecting their email and social accounts and entering their rates.</p></div>
+  <div class="row"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-lost"/></svg>Deals get lost</span><h3>Finding the offers</h3><p>Surge reads through the email a creator already uses for brands and <b class="k">pulls the real offers onto one page</b>. They don’t have to give brands a new address or move any of their deals over.</p></div>
+    <div class="fig" id="find" data-r><canvas id="sc" aria-hidden="true"></canvas><ul id="sl"></ul><button class="btn q" id="again">Play again</button></div></div>
+  <div class="row flip"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-price"/></svg>Not knowing what to charge</span><h3>Negotiating the price</h3><p>Creators enter the lowest amount they’d accept for each type of post. Surge uses that as a floor and <b class="k">still counters when an offer is above it</b>, because brands usually expect you to ask for more. That’s something I picked up as a talent manager.</p><p>If an offer can’t get to the minimum, Surge will normally decline it. When deals have been slow, it saves the offer and <b class="k">checks with the creator first</b>.</p></div>
+    <div class="fig neg" data-r><svg id="ng" viewBox="0 0 520 200" role="img" aria-label="A step chart of the price going from Nike’s first offer, up to what Surge asks for, and down to where they meet"></svg><label for="off">Try a different first offer <output id="offo" for="off">$2,400</output></label><input type="range" id="off" min="1600" max="3200" step="50" value="2400"><p id="nt" aria-live="polite"></p></div></div>
+  <div class="row"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-cut"/></svg>The cut is too big</span><h3>Paying out the full amount</h3><p>A manager’s percentage comes out of every deal for as long as you work with them. At 30%, the Nike deal would cost a creator $960. Surge does the same work without charging a percentage, and <b class="k">the whole $3,200 goes to them</b>.</p></div>
+    <div class="fig keep" id="keep" data-r><div><p>With a manager at 30% <span>$2,240</span></p><div class="bars" id="kb"></div></div><div><p>With Surge <span style="color:var(--g)">$3,200</span></p><div class="bars w" id="kw"></div></div></div></div>
+
+  <div class="two" data-r><h3>After a deal is accepted</h3><p class="body">Once a creator accepts, <b class="k">the rest of the campaign stays in Surge too</b>. I wanted to replace the part where you’re digging through old emails to figure out what you promised a brand and when it’s due.</p></div>
+  <div class="after"><div data-r><div class="fig"><div data-stage="ActiveUpload" data-view="532,500,650,330"></div></div><h3>Uploading content</h3><p>The caption gets uploaded with the video so the brand can review both together. Surge also checks it against the brief and points out anything that’s missing.</p></div>
+  <div data-r style="--d:1"><div class="fig"><div data-stage="ActiveRevise" data-view="532,120,650,330"></div></div><h3>Making changes</h3><p>If the brand wants something changed, their note sits right above the version they’re talking about.</p></div>
+  <div data-r style="--d:2"><div class="fig"><div data-stage="PastDetails" data-view="1034,556,390,198"></div></div><h3>Getting paid</h3><p>Payment goes through Surge and the status updates on its own. Finished deals keep the receipt and links to each post.</p></div></div>
+
+  <div class="two" data-r><h3>What creators thought</h3><p class="body">I also asked the creators I interviewed if they’d use something like this. Here’s what a few of them said.</p></div>
+  <div class="quotes">
+    <figure class="qa" data-r><img src="/assets/surge/brianwallack.webp" alt="@brianwallack hanging from a basketball hoop"><div><blockquote>“If instead of paying management 30% I could just pay $20/month, using it would be a no-brainer”</blockquote><figcaption><b>@brianwallack</b>, 500k+ followers</figcaption></div></figure>
+    <div class="rest" data-r style="--d:1">
+      <figure><img src="/assets/surge/originalparadigms.webp" alt=""><div><blockquote>“Would be way cheaper than management, so I would definitely use it”</blockquote><figcaption><b>@originalparadigms</b>, 500k+</figcaption></div></figure>
+      <figure><img src="/assets/surge/jolenecakes.webp" alt=""><div><blockquote>“Really helpful and clever, I love the concept”</blockquote><figcaption><b>@jolenecakes</b>, 200k+</figcaption></div></figure>
+      <figure><img src="/assets/surge/rygwav.webp" alt=""><div><blockquote>“I would use it for sure”</blockquote><figcaption><b>@rygwav</b>, 700k+</figcaption></div></figure>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<style>
+#anat{position:relative;margin-top:48px}#anat>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#wires path{fill:none;stroke:#5B6565;stroke-width:1.2}#wires circle{fill:var(--g)}
+.co{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.co div{font-size:15px;line-height:1.5}.co.t{align-items:end}#c-tear{grid-column:3}.co h3{margin-bottom:2px}
+#cardw{margin:52px auto;width:min(560px,100%);position:relative}#cardin{width:520px;transform-origin:0 0;font-family:var(--ui)}
+.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 32px}.dec h3{margin:16px 0 4px}.dec p{font-size:15px}
+@media (max-width:680px){#anat>svg{display:none}#c-tear{grid-column:auto}.co,.dec{grid-template-columns:1fr;gap:22px}#cardw{margin:28px auto}}
+</style>
+<section id="design" data-t="Design">
+  <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Design</h2></div>
+  <p class="lead" data-r>The part I went back to the most was <b class="k">the deal card</b>, since it’s what creators look at when they’re deciding whether to take an offer.</p>
+  <p class="body" data-r>The earlier version listed everything as text and took a while to get through. I wanted someone to be able to <b class="k">glance at a card and have a good idea of whether the offer was worth it</b>.</p>
+  <div id="anat" data-r><svg id="wires" aria-hidden="true"></svg>
+    <div class="co t"><div id="c-dot"><h3>New offers</h3>This used to be a label with the word “New” on it. A dot takes up less room beside the brand name.</div><div id="c-ring"><h3>Time to reply</h3>The ring empties as the deadline gets closer and turns orange once there are two days left.</div><div id="c-green"><h3>Accept</h3>I made this the only solid green button because I didn’t want to rely on an icon to make it stand out.</div></div>
+    <div id="cardw"><div id="cardin"></div></div>
+    <div class="co"><div id="c-bar"><h3>What Surge added</h3>The green section shows how much Surge raised the price from Nike’s first offer.</div><div id="c-tear"><h3>Ticket shape</h3>I split the card like a ticket to keep the buttons separate from the details of the deal.</div></div>
+  </div>
+  <div class="two" data-r><h3>The rest of the product</h3><p class="body">I kept everything to charcoal, white, and one green. The green is mostly saved for <b class="k">money, progress, and the main button on each screen</b>, which makes it easier to tell what needs your attention.</p></div>
+  <div class="dec">
+    <div data-r><div class="fig"><div data-stage="Main" data-view="0,0,1440,900"></div></div><h3>Leaving empty space</h3><p>People would be coming to Surge from a crowded inbox. I gave the cards a lot of room and only put deals that need a reply on this page.</p></div>
+    <div data-r style="--d:1"><div class="fig"><div data-stage="PendingDetails" data-view="215,62,1010,631"></div></div><h3>Deal info in every pop-up</h3><p>The price and key dates sit in a dark panel on the left side, where creators can check what they’re agreeing to while they write back.</p></div>
+    <div data-r><div class="fig"><div data-stage="PendingAccept" data-view="535,335,660,412"></div></div><h3>Editing the email first</h3><p>Surge drafts the reply, but it goes out from the creator’s own address. I wanted them to be able to read it over and change anything before it’s sent.</p></div>
+    <div data-r style="--d:1"><div class="fig"><div data-stage="Main" data-view="0,88,620,387"></div></div><h3>Pending, Active, and Past</h3><p>The menu follows the stages a deal goes through, and deals move from one to the next on their own once they’re accepted or paid.</p></div>
+  </div>
+</section>
+
+<style>
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;position:relative}.road::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:radial-gradient(circle,#59615F 1px,#0000 1.4px) 0 0/9px 2px}.road li{position:relative;padding-top:34px;font-size:15px;line-height:1.55}.road li::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px #6B7476,0 0 0 6px var(--bg)}.road li:first-child::before{background:var(--g);box-shadow:0 0 0 6px var(--bg)}.road h3{margin-bottom:3px}
+@media (max-width:680px){.road{grid-template-columns:1fr;gap:26px}.road::before{left:6px;right:auto;top:8px;bottom:60px;width:2px;height:auto;background:radial-gradient(circle,#59615F 1px,#0000 1.4px) 0 0/2px 9px}.road li{padding:0 0 0 34px}}
+</style>
+<section id="reflections" data-t="Reflections">
+  <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Reflections</h2></div>
+  <p class="lead" data-r>The biggest thing I took from this project was <b class="k">how easy it is to start designing before you really understand the problem</b>.</p>
+  <p class="body" data-r>We built the first version around what dashboards usually have, and it took going back to the interviews to notice it didn’t help with any of the three problems. Next time I’d <b class="k">check a layout against the research</b> before spending that long on it.</p>
+  <p class="body" data-r>I’d also <b class="k">get people clicking through screens a lot earlier</b>. Most of the feedback I got was on the concept, and it’s hard to tell from that where someone would actually get stuck.</p>
+  <p class="body" data-r>The other thing I got better at was cutting text. I’d add small explanations to a screen when part of it was confusing, and it usually worked better to <b class="k">fix the design and take the text back out</b>.</p>
+  <div class="two" data-r><h3>What’s next</h3><p class="body">Surge isn’t live at the moment. These are the things I’d want to work on before it is.</p></div>
+  <ol class="road" data-r><li><h3>Testing it with creators</h3>I want to see people use the current version, mainly to find out how comfortable they are with Surge replying to brands for them.</li><li><h3>Finishing mobile</h3>I’ve started on the mobile screens, since a lot of creators run everything from their phone.</li><li><h3>Offers outside of email</h3>Some brands reach out over DM or text, and right now Surge can only see the ones that come in by email.</li></ol>
+</section>
+
+<style>
+#wide{position:relative;z-index:3;background:var(--bg);width:calc(100% + 232px);padding-block:4px;margin-top:36px}#guide{display:flex;gap:14px;align-items:center;min-height:60px;margin-bottom:12px}#guide svg{width:18px;height:18px}#guide p{font-size:17px;color:var(--mut);flex:1;line-height:1.4}#guide p b{color:var(--g)}
+#prog{display:flex;gap:4px;margin-bottom:14px}#prog i{flex:1;height:3px;border-radius:2px;background:#39413F;transition:background .3s}#prog i.on{background:var(--g)}
+#also{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-size:15px}#also .btn{font-size:14px}
+#prototype{padding-bottom:96px}.bye{margin-top:104px}.bye h2{font-size:32px;margin-bottom:14px}.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:26px clamp(18px,3vw,40px);font-size:15px;position:relative;z-index:4;background:var(--bg)}footer p{font:800 22px/1 var(--head);font-synthesis:none;letter-spacing:-.04em;color:var(--ink)}footer p span{color:#C9404D}footer div{display:flex;gap:22px;flex-wrap:wrap}footer a{line-height:44px;text-underline-offset:4px}
+@media (max-width:980px){#wide{width:100%}}@media (max-width:640px){#guide{flex-wrap:wrap}#guide p{font-size:16px}#wide{width:calc(100% + 20px);margin-inline:-10px}}
+</style>
+<section id="prototype" data-t="Prototype">
+  <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Prototype</h2></div>
+  <p class="lead" data-r><b class="k">This is the actual prototype</b> with some sample deals in it. There’s a short walkthrough that goes from the first offer to getting paid, or you can skip it and click around on your own.</p>
+  <div id="wide"><div id="guide" aria-live="polite"><svg class="star" aria-hidden="true"><use href="#s"/></svg><p id="gt"></p><button class="btn q" id="gb" hidden></button></div><div id="prog" aria-hidden="true"></div><div class="fig"><div id="demo"></div></div>
+  <div id="also">Or go to<button class="btn q" data-to="SignUp">Onboarding</button><button class="btn q" data-to="PendingCounter">Countering an offer</button><button class="btn q" data-to="PendingHeld">Offers under the minimum</button><button class="btn q" data-to="Settings">Settings</button></div></div>
+  <div class="bye" data-r><h2>Thanks for reading</h2><p class="body">Huge thanks to Achilles, Matthew, and Saketh, who took care of the whole development side of Surge. If you have any questions about the project or just want to talk about creators and brand deals, I’d love to hear from you!</p><div class="go"><a class="btn" href="mailto:justinpilson11@gmail.com">Email me</a><a class="btn q" href="https://www.linkedin.com/in/justin-pilson">Connect on LinkedIn</a></div></div>
+</section>
+</main></div>
+<footer><p>contact <span>me</span></p><div><a href="https://www.linkedin.com/in/justin-pilson">LinkedIn</a><a href="mailto:justinpilson11@gmail.com">justinpilson11@gmail.com</a><a href="https://drive.google.com/file/d/1gdgLBwaRj04qK1fw4jrW-5TSiiwJyPgr/view?usp=drive_link">Resume</a></div></footer>
+<script src="/assets/surge/surge-app.js"></script>
+<script src="/assets/surge/page.js"></script>
+</body>
+</html>
