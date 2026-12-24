@@ -11,7 +11,7 @@ A plain static site: HTML, CSS, and a little JavaScript. No build step and nothi
 
 ## Folders
 
-- `js/` the page scripts: `cursor.js` (custom cursor) and `site.js` (welcome screen, fly-in, back button, badge clock, case videos on hover).
+- `js/` the page scripts: `cursor.js` (custom cursor) and `site.js` (welcome screen, fly-in, back button, case videos on hover).
 - `assets/` pictures, logos, tool icons, and case videos.
 - `assets/surge/` everything the Surge case study uses, including its two videos (`surge-video.mp4` and `surge-video-phone.mp4`).
 - `vercel.json` turns on clean addresses (so `/surge` works without `.html`) and sends `/home` to the same page as `/`.

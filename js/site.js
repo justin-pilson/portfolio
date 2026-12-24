@@ -2,8 +2,7 @@
 // 1. Welcome screen: it sits on top of the homepage. "enter" lifts the three case files out of the folder,
 //    then they fly down into "selected work" while the rest of the homepage fades in and zooms up to the top.
 //    Nothing reloads, so the files never jump or change shape. The address changes to /home on its own.
-// 2. The local time on the badge.
-// 3. Case videos: each card shows its logo; on hover the video plays, rests on the logo for 3 seconds, and repeats.
+// 2. Case videos: each card shows its logo; on hover the video plays, rests on the logo for 3 seconds, and repeats.
 (function () {
   var html = document.documentElement;
   var root = document.querySelector('.rt');
@@ -177,17 +176,7 @@
     });
   }
 
-  // ---------- 2. local time on the badge ----------
-  var timeEls = document.querySelectorAll('[data-local-time]');
-  function setTime() {
-    var t = '';
-    try { t = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Vancouver', hour: 'numeric', minute: '2-digit' }).toLowerCase(); } catch (e) {}
-    if (t) Array.prototype.forEach.call(timeEls, function (el) { el.textContent = t; });
-  }
-  setTime();
-  window.setInterval(setTime, 30000);
-
-  // ---------- 3. case videos ----------
+  // ---------- 2. case videos ----------
   // Each card shows its logo. Hovering plays the video; it rests on its last frame (the logo) for 3 seconds,
   // then fades back into the start and plays again, for as long as the mouse stays on the card.
   var HOLD = 3000;
