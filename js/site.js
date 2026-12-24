@@ -3,7 +3,7 @@
 //    then they fly down into "selected work" while the rest of the homepage fades in and zooms up to the top.
 //    Nothing reloads, so the files never jump or change shape. The address changes to /home on its own.
 // 2. The local time on the badge.
-// 3. Case videos: each card shows its logo, and the video plays while the card is hovered.
+// 3. Case videos: each card shows its logo; on hover the video plays, rests on the logo for 3 seconds, and repeats.
 (function () {
   var html = document.documentElement;
   var root = document.querySelector('.rt');
@@ -187,28 +187,69 @@
   setTime();
   window.setInterval(setTime, 30000);
 
-  // ---------- 3. case videos: the logo until hovered, then the video plays from the start ----------
+  // ---------- 3. case videos ----------
+  // Each card shows its logo. Hovering plays the video; it rests on its last frame (the logo) for 3 seconds,
+  // then fades back into the start and plays again, for as long as the mouse stays on the card.
+  var HOLD = 3000;
   videos.forEach(function (el) {
     el.muted = true; el.defaultMuted = true; el.loop = false;
     try { el.pause(); } catch (e) {}
     var card = el.closest('.fc');
     if (!card) return;
+    // a still of the frame on screen, used to fade smoothly from the logo back into the start
+    var snap = document.createElement('canvas');
+    snap.className = 'fi fsnap';
+    snap.setAttribute('aria-hidden', 'true');
+    snap.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0';
+    el.insertAdjacentElement('afterend', snap);
+    var hovering = false, hold = 0;
+
+    var fromTop = function (fade) {
+      if (fade && el.readyState >= 2 && el.videoWidth) {
+        try {
+          snap.width = el.videoWidth; snap.height = el.videoHeight;
+          snap.getContext('2d').drawImage(el, 0, 0);
+          snap.style.transition = 'transform .7s cubic-bezier(.2,.9,.25,1)'; snap.style.opacity = '1';
+        } catch (e) { fade = false; }
+      }
+      var started = false;
+      var go = function () {
+        if (started) return;
+        started = true;
+        if (!hovering) { snap.style.opacity = '0'; return; }
+        var p = el.play();
+        if (p && p.catch) p.catch(function () {});
+        if (fade) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () {
+          snap.style.transition = 'opacity .5s ease, transform .7s cubic-bezier(.2,.9,.25,1)'; snap.style.opacity = '0';
+        }); });
+      };
+      el.addEventListener('seeked', go, { once: true });
+      window.setTimeout(go, 350);
+      try { el.currentTime = 0; } catch (e) { go(); }
+    };
+
     var play = function () {
-      if (still.matches || html.classList.contains('welcoming') || root.classList.contains('intro')) return;
-      try { el.currentTime = 0; } catch (e) {}
-      card.classList.add('playing');
-      var p = el.play();
-      if (p && p.catch) p.catch(function () {});
+      if (still.matches || hovering || html.classList.contains('welcoming') || root.classList.contains('intro')) return;
+      hovering = true;
+      window.clearTimeout(hold);
+      if (card.classList.contains('playing')) fromTop(true);
+      else { card.classList.add('playing'); fromTop(false); }
     };
     var stop = function () {
-      card.classList.remove('playing');
+      hovering = false;
+      window.clearTimeout(hold);
+      // resting on the last frame is already the logo, so it stays as it is
+      if (el.ended || (el.duration && el.currentTime >= el.duration - 0.05)) return;
       try { el.pause(); } catch (e) {}
+      card.classList.remove('playing');
+      snap.style.opacity = '0';
     };
     card.addEventListener('mouseenter', play);
     card.addEventListener('focus', play);
     card.addEventListener('mouseleave', stop);
     card.addEventListener('blur', stop);
-    // it stops on its logo at the end, and the still logo takes over again
-    el.addEventListener('ended', function () { card.classList.remove('playing'); });
+    el.addEventListener('ended', function () {
+      if (hovering) hold = window.setTimeout(function () { if (hovering) fromTop(true); }, HOLD);
+    });
   });
 })();
