@@ -6,33 +6,22 @@ A plain static site: HTML, CSS, and a little JavaScript. No build step and nothi
 
 | File | Address | What it is |
 | --- | --- | --- |
-| `index.html` | `/` | Welcome page with the folder. "click to enter" flies the case files into the homepage. |
-| `home.html` | `/home` | Homepage: hero, badge, skills and tools folders, selected work. |
+| `index.html` | `/` and `/home` | The welcome screen and the homepage, in one page. At `/` the welcome screen sits on top; "click to enter" flies the case files down into the homepage without loading a new page, and the address changes to `/home`. Opening `/home` directly skips the welcome screen. |
 | `surge.html` | `/surge` | Surge case study. |
 
 ## Folders
 
-- `js/` the page scripts: `cursor.js` (custom cursor, both pages), `welcome.js` (enter animation), `home.js` (fly-in, badge clock, case videos).
+- `js/` the page scripts: `cursor.js` (custom cursor) and `site.js` (welcome screen, fly-in, back button, badge clock, case videos on hover).
 - `assets/` pictures, logos, tool icons, and case videos.
-- `assets/surge/` everything the Surge case study uses.
-- `vercel.json` turns on clean addresses, so `/home` works without `.html`.
-
-## Before you deploy: add the two Surge videos
-
-The Surge case study opens with a video. Put these two files in `assets/surge/` with exactly these names:
-
-- `surge-video.mp4` (the full size video)
-- `surge-video-phone.mp4` (the phone version)
-
-Until they're there, the page shows the video's still image instead.
+- `assets/surge/` everything the Surge case study uses, including its two videos (`surge-video.mp4` and `surge-video-phone.mp4`).
+- `vercel.json` turns on clean addresses (so `/surge` works without `.html`) and sends `/home` to the same page as `/`.
 
 ## Deploying on Vercel
 
-1. Upload everything in this folder to the top level of a GitHub repository (so `index.html` sits at the top, not inside another folder).
-2. In Vercel, choose Add New, then Project, and import that repository.
-3. Leave Framework Preset as "Other" and leave the build settings empty. Click Deploy.
+1. Keep everything in this folder at the top level of the GitHub repository (so `index.html` sits at the top, not inside another folder).
+2. In Vercel, the project uses Framework Preset "Other" with the build settings left empty.
 
-Every time you push a change to GitHub, Vercel updates the site by itself.
+Every time a change is pushed to GitHub, Vercel updates the site by itself.
 
 ## Trying it on your computer
 
