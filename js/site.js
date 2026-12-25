@@ -55,7 +55,7 @@
     // the folder holds tiny copies of the real case cards, so they need the real cards' shape
     var sizeMinis = function () {
       var c = cards[0];
-      if (!c || !c.offsetWidth || window.innerWidth < 900) return;
+      if (!c || !c.offsetWidth || window.innerWidth / (window.__byjZ || 1) < 900) return;
       var w = c.offsetWidth, h = c.offsetHeight;
       welcome.style.setProperty('--cw', w + 'px');
       welcome.style.setProperty('--ch', h + 'px');
@@ -75,7 +75,7 @@
         return {
           x: r.left + r.width / 2,
           y: r.top + r.height / 2,
-          w: p.offsetWidth * s * 1.06,
+          w: p.offsetWidth * s * 1.06 * (window.__byjZ || 1),
           r: parseFloat(getComputedStyle(p.parentElement).getPropertyValue('--hr')) || 0
         };
       });
@@ -90,7 +90,8 @@
       html.style.overflow = 'hidden';
       window.scrollTo(0, 0);
 
-      var vh = window.innerHeight, pageH = wrap.offsetHeight;
+      var z = window.__byjZ || 1;
+      var vh = window.innerHeight / z, pageH = wrap.offsetHeight;
       var s0 = Math.min(0.62, (vh - 56) / pageH);
       var ty = Math.max(28, (vh - pageH * s0) / 2);
       var small = 'translateY(' + ty.toFixed(1) + 'px) scale(' + s0.toFixed(4) + ')';
@@ -107,9 +108,9 @@
       // the same card, so only its size, spot, and tilt change on the way down
       var flights = cards.map(function (c, i) {
         var t = c.getBoundingClientRect();
-        var f = files[i] || { x: window.innerWidth / 2, y: vh * 0.42, w: t.width * 0.8, r: 0 };
-        var dx = (f.x - (t.left + t.width / 2)) / s0;
-        var dy = (f.y - (t.top + t.height / 2)) / s0;
+        var f = files[i] || { x: window.innerWidth / 2, y: window.innerHeight * 0.42, w: t.width * 0.8, r: 0 };
+        var dx = (f.x - (t.left + t.width / 2)) / s0 / z;
+        var dy = (f.y - (t.top + t.height / 2)) / s0 / z;
         var k = f.w / t.width;
         var opt = { duration: 840, delay: 40 + i * 70, easing: 'cubic-bezier(.5,0,.15,1)', fill: 'backwards' };
         var body = c.querySelector('.fbody');
@@ -154,7 +155,7 @@
       busy = true;
       if (still.matches) { goHome(); return; }
       // phones: a quick fade instead of the fly-in
-      if (window.innerWidth < 900 || !root.animate) {
+      if (window.innerWidth / (window.__byjZ || 1) < 900 || !root.animate) {
         welcome.classList.add('fading');
         window.setTimeout(goHome, 400);
         return;

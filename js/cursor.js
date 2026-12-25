@@ -19,7 +19,8 @@
     y += (ty - y) * k;
     if (still.matches) { mx = 0; my = 0; }
     else { mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07; }
-    cur.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+    var z = window.__byjZ || 1;
+    cur.style.transform = 'translate3d(' + (x / z).toFixed(1) + 'px,' + (y / z).toFixed(1) + 'px,0)';
     root.style.setProperty('--mx', mx.toFixed(3));
     root.style.setProperty('--my', my.toFixed(3));
     window.requestAnimationFrame(loop);

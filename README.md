@@ -9,6 +9,8 @@ A plain static site: HTML, CSS, and a little JavaScript. No build step and nothi
 | `index.html` | `/` and `/home` | The welcome screen and the homepage, in one page. At `/` the welcome screen sits on top; "click to enter" flies the case files down into the homepage without loading a new page, and the address changes to `/home`. Opening `/home` directly skips the welcome screen. |
 | `surge.html` | `/surge` | Surge case study. |
 
+On computers, the homepage scales as a whole to fit the window (it's laid out for a 1610 x 902 window, and grows or shrinks from there), so it keeps the same proportions on any laptop or monitor. Phones and small tablets keep their own stacked layout. The scaling code is the first script in `index.html`'s `<head>`.
+
 ## Folders
 
 - `js/` the page scripts: `cursor.js` (custom cursor) and `site.js` (welcome screen, fly-in, back button, case videos on hover).
