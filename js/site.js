@@ -3,6 +3,7 @@
 //    then they fly down into "selected work" while the rest of the homepage fades in and zooms up to the top.
 //    Nothing reloads, so the files never jump or change shape. The address changes to /home on its own.
 // 2. Case videos: each card shows its logo; on hover the video plays, rests on the logo for 3 seconds, and repeats.
+// 3. The heading glimmer and the barcode scan play out in full once a hover starts them.
 (function () {
   var html = document.documentElement;
   var root = document.querySelector('.rt');
@@ -241,5 +242,15 @@
     el.addEventListener('ended', function () {
       if (hovering) hold = window.setTimeout(function () { if (hovering) fromTop(true); }, HOLD);
     });
+  });
+
+  // ---------- 3. hover effects that play out in full ----------
+  // The glimmer on "hi, i'm justin" and the barcode scan start on hover, then finish even if the mouse moves away.
+  // Hovering adds .play; it comes off once the effect is done (glimmer and twinkle 1.7s, scan 1.3s), ready for the next hover.
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('.l1, .bsw') : null;
+    if (!el || el.classList.contains('play') || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+    el.classList.add('play');
+    window.setTimeout(function () { el.classList.remove('play'); }, el.classList.contains('l1') ? 1750 : 1400);
   });
 })();
