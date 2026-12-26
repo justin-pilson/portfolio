@@ -44,6 +44,50 @@ all('[data-r]').forEach((e) => seen.observe(e));
 const v = $('v');
 if (calm) { v.autoplay = false; v.pause(); }
 else { const go = () => v.paused && v.play().catch(() => {}); go(); addEventListener('pointerdown', go, { passive: true }); } // phones on low power mode wait for a tap
+/* The curve under the video fills up as it plays. Click or drag along it to skip around. */
+{
+  const hero = $('hero'), curve = $('curve'), dot = $('dot'), seek = $('seek'), [base, fill] = all('path', curve);
+  let w = 0, h = 0, on = true, still = calm, second = -1;
+  let aim = null, held = false, copy = null; // aim: the time someone asked for, until the video gets there
+  const rise = (x) => 4 + (h - 10) * Math.pow(2 * x - 1, 2); // how far down the curve sits, x going from 0 to 1 across the screen
+  const lay = () => {
+    w = curve.clientWidth; h = curve.clientHeight; const a = (rise(0) / h) * 100, b = ((2 * rise(0.5) - rise(0)) / h) * 100, d = `M0 ${a}Q50 ${b} 100 ${a}`;
+    base.setAttribute('d', d + 'V160H0Z'); fill.setAttribute('d', d); hero.classList.toggle('gap', v.clientWidth < w - 1);
+  };
+  const draw = () => {
+    const t = aim ?? v.currentTime, p = v.duration ? clamp(t / v.duration) : 0;
+    curve.style.setProperty('--p', p.toFixed(4)); dot.style.translate = `${p * w}px ${rise(p)}px`;
+    if (Math.floor(t) !== second) { second = Math.floor(t); seek.setAttribute('aria-valuenow', second); seek.setAttribute('aria-valuetext', `${second} of ${Math.round(v.duration || 22)} seconds`); }
+  };
+  const tick = () => { draw(); if (on && !still) requestAnimationFrame(tick); };
+
+  // Some hosts can't send a video from the middle. There, load the whole file first, then skip.
+  const canReach = (t) => { for (let i = 0; i < v.seekable.length; i++) if (t >= v.seekable.start(i) && t <= v.seekable.end(i)) return true; return false; };
+  const loadAll = () => copy ??= fetch(v.currentSrc).then((r) => r.blob()).then((b) => {
+    aim ??= v.currentTime; v.removeAttribute('poster');
+    v.addEventListener('loadedmetadata', () => { go(); v.play().catch(() => {}); }, { once: true });
+    v.src = URL.createObjectURL(b);
+  }).catch(() => { copy = null; aim = null; });
+  const go = () => { if (aim === null || v.seeking || !v.duration) return; if (canReach(aim)) v.currentTime = aim; else loadAll(); };
+  v.addEventListener('seeked', () => { if (aim === null) return; if (Math.abs(v.currentTime - aim) > 0.08) go(); else aim = null; });
+
+  const skipTo = (t) => {
+    if (!v.duration) return; aim = Math.max(0, Math.min(v.duration - 0.1, t)); go();
+    if (still) { still = false; tick(); } v.play().catch(() => {});
+  };
+  const at = (e) => { const b = curve.getBoundingClientRect(); return ((e.clientX - b.left) / b.width) * v.duration; };
+  seek.addEventListener('pointerdown', (e) => { if (e.button) return; held = true; seek.setPointerCapture(e.pointerId); skipTo(at(e)); });
+  seek.addEventListener('pointermove', (e) => { if (held) skipTo(at(e)); });
+  for (const end of ['pointerup', 'pointercancel']) seek.addEventListener(end, () => { held = false; });
+  seek.addEventListener('pointerenter', () => { if (v.duration && !canReach(v.duration - 0.1)) loadAll(); }, { once: true });
+  seek.addEventListener('keydown', (e) => {
+    const t = aim ?? v.currentTime, to = { ArrowRight: t + 2, ArrowUp: t + 2, ArrowLeft: t - 2, ArrowDown: t - 2, Home: 0, End: v.duration }[e.key];
+    if (to !== undefined) { e.preventDefault(); skipTo(to); }
+  });
+
+  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) tick(); }).observe(hero);
+  lay(); addEventListener('resize', lay); tick();
+}
 
 /* ---------- Three small pictures at the top ---------- */
 {
@@ -78,7 +122,7 @@ const canvas = (el, draw) => {
 };
 const put = (x, list, col, alpha = 1) => { x.globalAlpha = alpha; x.fillStyle = col; x.beginPath(); for (const [a, b, r] of list) if (r > 0.15) { x.moveTo(a + r, b); x.arc(a, b, r, 0, 7); } x.fill(); x.globalAlpha = 1; };
 const lattice = (w, h, s) => { const c = Math.floor(w / s), r = Math.floor(h / s), ox = (w - (c - 1) * s) / 2, oy = (h - (r - 1) * s) / 2, out = []; for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) out.push([ox + i * s, oy + j * s]); return out; };
-const nearest = (g, w, h, spots) => spots.map(([a, b]) => g.reduce((p, q) => (Math.hypot(q[0] - a * w, q[1] - b * h) < Math.hypot(p[0] - a * w, p[1] - b * h) ? q : p)));
+const nearest = (g, w, h, spots) => !g.length ? [] : spots.map(([a, b]) => g.reduce((p, q) => (Math.hypot(q[0] - a * w, q[1] - b * h) < Math.hypot(p[0] - a * w, p[1] - b * h) ? q : p)));
 {
   const deals = [['N', 'Nike', 'New shoe launch', '$2,400'], ['FL', 'Foot Locker', 'New collab reel', '$650'], ['A', 'Airbnb', 'Share your stay', '$1,500']];
   $('sl').innerHTML = deals.map(([m, n, d, p]) => `<li><i>${m}</i><span><b>${n}</b><small>${d}</small></span><strong>${p}</strong></li>`).join('');
@@ -109,11 +153,11 @@ const nearest = (g, w, h, spots) => spots.map(([a, b]) => g.reduce((p, q) => (Ma
 }
 
 /* ---------- Current solutions ---------- */
-const options = [['Talent managers', 'They cover the whole process, but they’re expensive and most creators won’t get signed by one', 0, 1, 1], ['Creator marketplaces', 'Aspire and GRIN help brands find creators, and you only see the campaigns on their platform', 1, 0, 0], ['Scheduling apps', 'Later and Buffer are made for planning and posting content', 1, 0, 0], ['Doing it yourself', 'It doesn’t cost anything except the hours you spend on email', 1, 0, 0], ['Surge', 'Works with the offers already sitting in a creator’s inbox', 1, 1, 1]];
+const options = [['Talent managers', 'They cover the whole process, but they’re expensive', 0, 1, 1], ['Creator marketplaces', 'Aspire and GRIN only show campaigns on their platform', 1, 0, 0], ['Scheduling apps', 'Later and Buffer are for planning and posting content', 1, 0, 0], ['Doing it yourself', 'Free except for the hours you spend on email', 1, 0, 0], ['Surge', 'Works with the offers already in a creator’s inbox', 1, 1, 1]];
 $('cmp').innerHTML = options.map(([n, d, ...y]) => `<tr${n === 'Surge' ? ' class="us"' : ''}><th scope="row">${n}<span>${d}</span></th>${y.map((k) => `<td><i class="${k ? 'y' : ''}"></i><span class="sr">${k ? 'Yes' : 'No'}</span></td>`).join('')}</tr>`).join('');
 
 /* ---------- Versions ---------- */
-const versions = [['Version 1', 'Most of the page is stats. New deals only get the one row that’s highlighted here.'], ['Version 2', 'Deals take over the whole page and get sorted into Pending, Active, and Past. The cards still had a lot of small text to read through.'], ['Current version', 'The cards now show the first offer, how much Surge added, and how long is left to reply, which covers most of what you need to decide.']];
+const versions = [['Version 1', 'Most of the page is stats. New deals only get the one highlighted row.'], ['Version 2', 'Deals take over the page, but the cards still had a lot of small text to read through.'], ['Current version', 'The cards show the first offer, how much Surge added, and how long is left to reply.']];
 const show3 = [[0, 1], [2], [3]], layers = [...$('ver').children];
 $('vers').innerHTML = versions.map(([a, b], i) => `<button data-i="${i}" aria-pressed="false"><strong>${a}</strong><span><i><u>${b}</u></i></span></button>`).join('');
 let v3;
@@ -157,7 +201,7 @@ const chart = () => {
 <path d="M${X[0]} ${Y(o)}H${X[1]}V${Y(ask)}H${X[2]}V${Y(end)}H${X[3]}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X[0]}" cy="${Y(o)}" r="5" fill="#F6F8FF"/><path d="${STAR}" fill="${c}" transform="translate(${X[1] - 11} ${Y(ask) - 11}) scale(.92)"/><circle cx="${X[3]}" cy="${Y(end)}" r="6" fill="${c}"/>
 ${tag(8, Y(o) - 31, 'Nike offers', money(o), '#F6F8FF')}${tag(X[1] + 20, Y(ask) + 22, 'Surge asks', money(ask), '#F6F8FF')}${tag(X[3], Y(end) - 33, ok ? 'They meet at' : 'Best they’ll do', money(end), c, 1)}`;
   $('offo').textContent = money(o);
-  $('nt').textContent = ok ? `That works out to ${money(end - o)} more than the first offer. The creator still approves the final price.` : 'That’s still under the minimum, so Surge would decline it or save it for later if deals have been slow.';
+  $('nt').textContent = ok ? `That’s ${money(end - o)} more than the first offer. The creator still approves it.` : 'That’s still under the minimum. Surge would decline it, or save it if deals are slow.';
 };
 $('off').addEventListener('input', chart); chart();
 
@@ -187,7 +231,7 @@ const wires = () => {
 const ro = new ResizeObserver(wires); ro.observe($('anat')); document.fonts.ready.then(wires);
 
 /* ---------- Prototype ---------- */
-const demo = new Surge.Stage($('demo'), { start: 'Main', height: 900, minScale: 0.6, onChange: (...a) => queueMicrotask(() => moved(...a)) });
+const demo = new Surge.Stage($('demo'), { start: 'Main', height: 1068, minScale: 0.6, onChange: (...a) => queueMicrotask(() => moved(...a)) });
 const link = (go, txt) => () => all(`a[data-go="${go}"]`, demo.find('[role=dialog]') || demo.root).find((n) => !txt || n.textContent.trim() === txt);
 const tour = [
   ['Main', 'Nike sent over an offer. Open <b>Details</b> to see what they’re looking for.', link('PendingDetails', 'Details')],

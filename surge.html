@@ -39,13 +39,20 @@ button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}:focus-v
 nav{position:sticky;top:0;z-index:20;height:60px;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(18px,3vw,40px);background:var(--bg)}
 nav>a{font:800 25px/1 var(--head);font-synthesis:none;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}nav>a span{color:#7D8283}
 nav div{display:flex;gap:4px}nav div a{font-size:15px;font-weight:600;line-height:40px;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--ink)}nav div a:hover{background:var(--card)}
-/* full screen video, with the page curving up over its bottom edge */
-#hero{position:relative;width:100%;height:max(40vw,min(56.25vw + clamp(28px,5.3vw,76px),100svh + 16px));overflow:hidden}#hero video{width:100%;height:100%;object-fit:cover;object-position:50% 80%;display:block}
-#curve{position:absolute;left:-15%;right:-15%;bottom:-1px;height:clamp(44px,8.6vw,124px);border-radius:50% 50% 0 0/100% 100% 0 0;background:var(--g);overflow:hidden}#curve::before{content:"";position:absolute;inset:clamp(3px,.42vw,6px) 0 0;border-radius:inherit;background:var(--bg)}
+/* Full screen video. --see is the part of the screen between the menu and the top of the curve, and the video is centred in exactly that space. */
+#hero{--peek:clamp(38px,5.4svh,52px);--drop:clamp(8px,1.8vw,26px);--see:max(36vw,min(56.25vw,100svh - 60px - var(--peek)));--tall:max(var(--see) + 2*var(--drop),min(56.25vw,var(--see)/.755));position:relative;width:100%;height:calc(var(--see) + var(--drop) + 4px);overflow:hidden;background:var(--bg)}
+#hero video{position:absolute;left:50%;top:calc(var(--see)/2);height:var(--tall);width:min(100%,var(--tall)*16/9);transform:translate(-50%,-50%);object-fit:cover;display:block}
+#hero.gap video{-webkit-mask:linear-gradient(90deg,#0000,#000 4%,#000 96%,#0000);mask:linear-gradient(90deg,#0000,#000 4%,#000 96%,#0000)}
+/* the curve is also the playback bar: it fills with green as the video plays */
+#curve{position:absolute;left:0;right:0;top:calc(var(--see) - 4px);height:calc(var(--drop) + 10px)}#curve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#curve path{fill:none;stroke-width:5;vector-effect:non-scaling-stroke;transition:stroke-width .15s}#curve .page-top{fill:var(--bg);stroke:#4A5555}#curve .done path{stroke:var(--g)}#curve .done{clip-path:inset(-20px calc(100% - var(--p,0)*100%) -20px 0)}
+#dot{position:absolute;left:0;top:0;width:17px;height:17px;margin:-8.5px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px var(--bg);transition:scale .15s}
+/* a taller invisible strip over the line, so it's easy to click or drag */
+#seek{position:absolute;left:0;right:0;top:calc(var(--see) - 32px);bottom:0;cursor:pointer;touch-action:pan-y;outline:0;-webkit-tap-highlight-color:transparent}
+#hero:has(#seek:hover,#seek:active,#seek:focus-visible) #curve path{stroke-width:8}#hero:has(#seek:hover,#seek:active,#seek:focus-visible) #dot{scale:1.3}#hero:has(#seek:focus-visible) #dot{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ink)}
 @media (max-width:640px){nav div a{padding:0 9px}}
 </style>
 <nav aria-label="Site"><a href="/home" aria-label="byjustin home"><span>by</span>justin.</a><div><a href="/home">home</a><a href="https://byjustin.ca/about">about</a><a href="https://drive.google.com/file/d/1gdgLBwaRj04qK1fw4jrW-5TSiiwJyPgr/view?usp=drive_link">resume</a></div></nav>
-<div id="hero"><video id="v" muted loop playsinline autoplay preload="auto" poster="/assets/surge/video-poster.jpg" aria-label="A 25 second silent video. A Nike email gets buried under thousands of others. A manager can take 30%. Surge reads the inbox, finds the real brand deals, writes back to Nike asking for more, negotiates from $2,400 to $3,200, checks the content, and the creator keeps all of it."><source src="/assets/surge/surge-video-phone.mp4" type="video/mp4" media="(max-width: 640px)"><source src="/assets/surge/surge-video.mp4" type="video/mp4"></video><div id="curve" aria-hidden="true"></div></div>
+<div id="hero"><video id="v" muted loop playsinline autoplay preload="auto" poster="/assets/surge/video-poster.jpg" aria-label="A 22 second silent video. A Nike email gets buried under thousands of others. A manager can take 30%. Surge reads the inbox, finds the real brand deals, writes back to Nike asking for more, negotiates from $2,400 to $3,200, checks the content, and the creator keeps all of it."><source src="/assets/surge/surge-video-phone.mp4" type="video/mp4" media="(max-width: 640px)"><source src="/assets/surge/surge-video.mp4" type="video/mp4"></video><div id="curve" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="page-top"/></svg><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="done"><path/></svg><i id="dot"></i></div><div id="seek" role="slider" tabindex="0" aria-label="Skip through the video" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0"></div></div>
 
 <style>
 .page{display:grid;grid-template-columns:minmax(0,840px) 160px;gap:0 72px;width:min(1072px,100% - 48px);margin:0 auto}
@@ -79,13 +86,12 @@ div#pin{--bar:98px}#now{display:block;position:sticky;top:60px;z-index:15;backgr
 </style>
 <section id="overview" data-t="Overview">
   <h1>An AI manager for creators that <em>doesn’t take 30%</em></h1>
-  <p class="lead">Surge <b class="k">takes over the brand deal side of being a creator</b>. It connects to your inbox, picks out the emails that are actually from brands, negotiates the price, and keeps track of everything until you’ve been paid.</p>
-  <p class="body">I’d <b class="k">dealt with this problem twice</b> before we started, first as a creator managing my own deals and then as a talent manager handling them for other people. We built Surge for BizTech’s Kickstart competition, where <b class="k">I did the research and design</b> while my team worked on the development side.</p>
+  <p class="lead">Surge <b class="k">takes over the brand deal side of being a creator</b>, from finding the real offers in your inbox to negotiating the price. I’d <b class="k">dealt with this problem twice</b>, first as a creator and then as a talent manager.</p>
   <dl class="meta"><div><dt>Role</dt><dd>Product Designer</dd></div><div><dt>Development</dt><dd>Achilles, Matthew, and Saketh</dd></div><div><dt>Result</dt><dd>Best Startup for Content Creators<i>BizTech Kickstart 2026</i></dd></div><div><dt>Tool</dt><dd>Figma</dd></div></dl>
   <div class="glance">
-    <div data-r><svg viewBox="0 0 250 96" id="gl1" aria-hidden="true"></svg><h3>The problem</h3><p>Creators have to sort through a packed inbox on their own or give a manager up to 30% of the deal to do it.</p></div>
-    <div data-r style="--d:1"><svg viewBox="0 0 250 96" id="gl2" aria-hidden="true"></svg><h3>What I found</h3><p>The creators I interviewed kept bringing up how much managers take, missed emails, and not knowing what to charge.</p></div>
-    <div data-r style="--d:2"><svg viewBox="0 0 250 96" id="gl3" aria-hidden="true"></svg><h3>What we made</h3><p>Surge finds the offers in a creator’s inbox and negotiates them. The creator always approves the final terms.</p></div>
+    <div data-r><svg viewBox="0 0 250 96" id="gl1" aria-hidden="true"></svg><h3>The problem</h3><p>Creators sort through a packed inbox on their own or give a manager up to 30%.</p></div>
+    <div data-r style="--d:1"><svg viewBox="0 0 250 96" id="gl2" aria-hidden="true"></svg><h3>What I found</h3><p>Creators kept bringing up the manager’s cut, missed emails, and not knowing what to charge.</p></div>
+    <div data-r style="--d:2"><svg viewBox="0 0 250 96" id="gl3" aria-hidden="true"></svg><h3>What we made</h3><p>Surge finds and negotiates the offers, and the creator approves the final terms.</p></div>
   </div>
 </section>
 
@@ -101,18 +107,16 @@ div#pin{--bar:98px}#now{display:block;position:sticky;top:60px;z-index:15;backgr
 </style>
 <section id="problem" data-t="Problem">
   <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Problem</h2></div>
-  <p class="lead" data-r>If you’ve never done a brand deal, almost all of it happens over email. A brand reaches out, and what looks like a quick collab <b class="k">turns into weeks of messages</b> about price, deliverables, deadlines, and how they’re allowed to use the content.</p>
-  <p class="body" data-r>I did this for almost 5 years as a creator. After spending hours on the content itself, keeping up with the emails for every deal was a complete pain. The usual way out is signing with a manager, who handles all of it <b class="k">in exchange for a percentage of whatever you make</b>.</p>
-  <div class="two" data-r><h3>What one deal looks like</h3><p class="body">Here’s the Nike deal I use as an example throughout the prototype. It takes <b class="k">about 6 weeks to go from the first email to getting paid</b>, and if you’re getting regular offers you’ll usually have a few of these overlapping.</p></div>
+  <p class="lead" data-r>Almost all of a brand deal happens over email. What looks like a quick collab <b class="k">turns into weeks of messages</b> about price, deliverables, and deadlines. I did this for almost 5 years as a creator, and it was a complete pain.</p>
+  <div class="two" data-r><h3>What one deal looks like</h3><p class="body">The Nike deal in the prototype takes <b class="k">about 6 weeks to go from the first email to getting paid</b>. There’s one dot for each day.</p></div>
   <div class="fig" id="life" data-r><div class="days" id="days"></div></div>
-  <p class="cap">There’s one dot for each day of the deal.</p>
-  <div class="two" data-r><h3>How common this is</h3><p class="body">I wanted to know how far this went past my own experience, so I looked for research on how creators handle their deals.</p></div>
+  <div class="two" data-r><h3>How common this is</h3><p class="body">The usual way out is paying a manager <b class="k">a percentage of whatever you make</b>. I wanted to see how far this went past my own experience.</p></div>
   <div class="stats">
-    <div data-r><div class="num" data-n="30">30%</div><div class="ticks" data-k="30"></div><h3>of a brand deal can go to a manager</h3><small>15 to 20% is more typical, with 20 to 30% at the high end (Make Influence)</small></div>
-    <div data-r style="--d:1"><div class="num" data-n="73">73%</div><div class="ticks" data-k="73"></div><h3>of creators handle everything on their own</h3><small>Survey of 5,095 creators in 2026 (CreatorIQ and influencers.club)</small></div>
-    <div data-r style="--d:2"><div class="num" data-n="62">62%</div><div class="ticks" data-k="62"></div><h3>didn’t know a brand had tried to reach them</h3><small>Survey of over 32,000 creators in India (HashFame)</small></div>
+    <div data-r><div class="num" data-n="30">30%</div><div class="ticks" data-k="30"></div><h3>of a brand deal can go to a manager</h3><small>15 to 20% is more typical (Make Influence)</small></div>
+    <div data-r style="--d:1"><div class="num" data-n="73">73%</div><div class="ticks" data-k="73"></div><h3>of creators handle everything on their own</h3><small>5,095 creators in 2026 (CreatorIQ and influencers.club)</small></div>
+    <div data-r style="--d:2"><div class="num" data-n="62">62%</div><div class="ticks" data-k="62"></div><h3>didn’t know a brand had tried to reach them</h3><small>Over 32,000 creators in India (HashFame)</small></div>
   </div>
-  <p class="body" data-r>Put together, that’s a lot of people <b class="k">running a small business out of their inbox without any help</b>, and they’re who we ended up designing Surge for.</p>
+  <p class="body" data-r>That’s a lot of people <b class="k">running a small business out of their inbox without any help</b>.</p>
 </section>
 
 <style>
@@ -127,16 +131,15 @@ div#pin{--bar:98px}#now{display:block;position:sticky;top:60px;z-index:15;backgr
 </style>
 <section id="research" data-t="Research">
   <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Research</h2></div>
-  <p class="lead" data-r>I started by listing the problems I’d run into myself and <b class="k">turning them into interview questions</b>, so I could find out which ones other creators actually had.</p>
-  <p class="body" data-r>I found people through cold outreach over email and Instagram and ended up <b class="k">interviewing around 6 creators</b>, some of them with over 500k followers. Afterwards I went through everything they’d said and looked for the themes that kept repeating.</p>
-  <div class="two" data-r><h3>What kept coming up</h3><p class="body"><b class="k">Three problems came up more than anything else</b>. I also put them into a pitch deck to explain what was going on to people who don’t know much about the creator space.</p></div>
+  <p class="lead" data-r>I turned the problems I’d had myself into interview questions and <b class="k">interviewed around 6 creators</b>, some of them with over 500k followers.</p>
+  <div class="two" data-r><h3>What kept coming up</h3><p class="body">When I compared what everyone said, <b class="k">three problems came up more than anything else</b>.</p></div>
   <div class="finds">
-    <div data-r><svg aria-hidden="true"><use href="#g-cut"/></svg><h3>The cut is too big</h3><p>Managers take a percentage of every deal. One creator brought up paying 30%, which adds up fast when brand deals are how you make a living.</p></div>
-    <div data-r style="--d:1"><svg aria-hidden="true"><use href="#g-lost"/></svg><h3>Deals get lost</h3><p>Offers come into the same inbox as everything else, and it’s easy to miss one or reply after the brand has already moved on.</p></div>
-    <div data-r style="--d:2"><svg aria-hidden="true"><use href="#g-price"/></svg><h3>Not knowing what to charge</h3><p>There isn’t a price list to look up, which leaves most creators guessing when a brand asks for their rate.</p></div>
+    <div data-r><svg aria-hidden="true"><use href="#g-cut"/></svg><h3>The cut is too big</h3><p>Managers take a percentage of every deal, and one creator brought up paying 30%.</p></div>
+    <div data-r style="--d:1"><svg aria-hidden="true"><use href="#g-lost"/></svg><h3>Deals get lost</h3><p>It’s easy to miss an offer when it lands in the same inbox as everything else.</p></div>
+    <div data-r style="--d:2"><svg aria-hidden="true"><use href="#g-price"/></svg><h3>Not knowing what to charge</h3><p>There’s no price list to look up, which leaves most creators guessing.</p></div>
   </div>
-  <div class="call" data-r><div class="ticks" data-k="8" role="img" aria-label="8 of 100 bars are green"></div><strong>Only <em>8%</em> of creators have a manager or agent</strong><p>This is from the same CreatorIQ survey. At first I was mostly thinking about creators who were unhappy with their agency, but once I looked into the numbers it was clear that <b class="k">most of them have never had one</b>. Surge also had to make sense to someone who’s never worked with a manager before.</p></div>
-  <div class="two" data-r><h3>What’s already out there</h3><p class="body">I also looked at what creators can use today, including Later, Buffer, Aspire, and GRIN. Most of these tools are built for scheduling posts or for brands running campaigns, and <b class="k">none of the ones I looked at start from the creator’s own inbox</b>.</p></div>
+  <div class="call" data-r><div class="ticks" data-k="8" role="img" aria-label="8 of 100 bars are green"></div><strong>Only <em>8%</em> of creators have a manager or agent</strong><p>Since <b class="k">most creators don’t have one</b>, Surge also had to make sense to someone who’s never worked with a manager.</p></div>
+  <div class="two" data-r><h3>What’s already out there</h3><p class="body">Most of these tools are built for scheduling posts or for brands running campaigns. <b class="k">None of the ones I looked at start from the creator’s own inbox</b>.</p></div>
   <table class="cmp" data-r><thead><tr><th><span class="sr">Option</span></th><th><svg aria-hidden="true"><use href="#g-cut"/></svg>No cut</th><th><svg aria-hidden="true"><use href="#g-lost"/></svg>Finds deals</th><th><svg aria-hidden="true"><use href="#g-price"/></svg>Negotiates</th></tr></thead><tbody id="cmp"></tbody></table>
 </section>
 
@@ -166,25 +169,24 @@ figcaption{font-size:14px;color:var(--dim);margin-top:12px}figcaption b{font-wei
 </style>
 <section id="solution" data-t="Solution">
   <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Solution</h2></div>
-  <p class="lead" data-r><b class="k">Our first idea was an analytics dashboard</b>. It showed followers, likes, views, and earnings, and new deals got a small row near the bottom of the page.</p>
-  <p class="body" data-r>It didn’t really hold up once I compared it to the interviews, because <b class="k">none of the three problems had anything to do with analytics</b>. Creators can already see most of those stats in TikTok and Instagram anyway. We ended up cutting it and <b class="k">rebuilding the product around the deals</b>.</p>
+  <p class="lead" data-r><b class="k">Our first idea was an analytics dashboard</b>, but none of the three problems had anything to do with analytics. We cut it and <b class="k">rebuilt the product around the deals</b>.</p>
   <div id="pin"><div id="held"><div class="ex"><div id="vers" role="group" aria-label="Design versions" data-r></div>
   <div class="fig" id="ver" data-r><img src="/assets/surge/v1-dashboard.webp" alt="Version 1: an analytics dashboard with new deals in a small row at the bottom" class="on"><div class="mark on" aria-hidden="true"></div><img src="/assets/surge/v2-deals.webp" alt="Version 2: a Pending Deals page with three text heavy deal cards"><div id="v3"></div></div></div>
 
-  <div class="two" data-r><h3>How Surge works</h3><p class="body">The version we landed on has <b class="k">one feature for each problem from the interviews</b>. Creators set it up once by connecting their email and social accounts and entering their rates.</p></div>
-  <div class="row"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-lost"/></svg>Deals get lost</span><h3>Finding the offers</h3><p>Surge reads through the email a creator already uses for brands and <b class="k">pulls the real offers onto one page</b>. They don’t have to give brands a new address or move any of their deals over.</p></div>
+  <div class="two" data-r><h3>How Surge works</h3><p class="body">This version has <b class="k">one feature for each problem from the interviews</b>. Creators just connect their email and enter their rates.</p></div>
+  <div class="row"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-lost"/></svg>Deals get lost</span><h3>Finding the offers</h3><p>Surge reads the email a creator already uses and <b class="k">pulls the real offers onto one page</b>.</p></div>
     <div class="fig" id="find" data-r><canvas id="sc" aria-hidden="true"></canvas><ul id="sl"></ul><button class="btn q" id="again">Play again</button></div></div>
-  <div class="row flip"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-price"/></svg>Not knowing what to charge</span><h3>Negotiating the price</h3><p>Creators enter the lowest amount they’d accept for each type of post. Surge uses that as a floor and <b class="k">still counters when an offer is above it</b>, because brands usually expect you to ask for more. That’s something I picked up as a talent manager.</p><p>If an offer can’t get to the minimum, Surge will normally decline it. When deals have been slow, it saves the offer and <b class="k">checks with the creator first</b>.</p></div>
+  <div class="row flip"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-price"/></svg>Not knowing what to charge</span><h3>Negotiating the price</h3><p>Creators set the lowest amount they’d accept. Surge <b class="k">still counters when an offer is above it</b>, because I learned as a talent manager that brands expect you to ask for more.</p><p>If an offer can’t get to the minimum, Surge declines it or <b class="k">checks with the creator first</b> when deals are slow.</p></div>
     <div class="fig neg" data-r><svg id="ng" viewBox="0 0 520 200" role="img" aria-label="A step chart of the price going from Nike’s first offer, up to what Surge asks for, and down to where they meet"></svg><label for="off">Try a different first offer <output id="offo" for="off">$2,400</output></label><input type="range" id="off" min="1600" max="3200" step="50" value="2400"><p id="nt" aria-live="polite"></p></div></div>
-  <div class="row"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-cut"/></svg>The cut is too big</span><h3>Paying out the full amount</h3><p>A manager’s percentage comes out of every deal for as long as you work with them. At 30%, the Nike deal would cost a creator $960. Surge does the same work without charging a percentage, and <b class="k">the whole $3,200 goes to them</b>.</p></div>
+  <div class="row"><div data-r><span class="tag"><svg aria-hidden="true"><use href="#g-cut"/></svg>The cut is too big</span><h3>Paying out the full amount</h3><p>At 30%, a manager would take $960 of the Nike deal. With Surge, <b class="k">the whole $3,200 goes to the creator</b>.</p></div>
     <div class="fig keep" id="keep" data-r><div><p>With a manager at 30% <span>$2,240</span></p><div class="bars" id="kb"></div></div><div><p>With Surge <span style="color:var(--g)">$3,200</span></p><div class="bars w" id="kw"></div></div></div></div>
 
-  <div class="two" data-r><h3>After a deal is accepted</h3><p class="body">Once a creator accepts, <b class="k">the rest of the campaign stays in Surge too</b>. I wanted to replace the part where you’re digging through old emails to figure out what you promised a brand and when it’s due.</p></div>
-  <div class="after"><div data-r><div class="fig"><div data-stage="ActiveUpload" data-view="532,500,650,330"></div></div><h3>Uploading content</h3><p>The caption gets uploaded with the video so the brand can review both together. Surge also checks it against the brief and points out anything that’s missing.</p></div>
-  <div data-r style="--d:1"><div class="fig"><div data-stage="ActiveRevise" data-view="532,120,650,330"></div></div><h3>Making changes</h3><p>If the brand wants something changed, their note sits right above the version they’re talking about.</p></div>
-  <div data-r style="--d:2"><div class="fig"><div data-stage="PastDetails" data-view="1034,556,390,198"></div></div><h3>Getting paid</h3><p>Payment goes through Surge and the status updates on its own. Finished deals keep the receipt and links to each post.</p></div></div>
+  <div class="two" data-r><h3>After a deal is accepted</h3><p class="body"><b class="k">The rest of the campaign stays in Surge too</b>. Nobody has to dig through old emails to figure out what they promised a brand.</p></div>
+  <div class="after"><div data-r><div class="fig"><div data-stage="ActiveUpload" data-view="532,500,650,330"></div></div><h3>Uploading content</h3><p>Surge checks the caption against the brief and points out anything that’s missing.</p></div>
+  <div data-r style="--d:1"><div class="fig"><div data-stage="ActiveRevise" data-view="532,120,650,330"></div></div><h3>Making changes</h3><p>The brand’s note sits right above the version they’re talking about.</p></div>
+  <div data-r style="--d:2"><div class="fig"><div data-stage="PastDetails" data-view="1034,556,390,198"></div></div><h3>Getting paid</h3><p>The status updates on its own, and finished deals keep the receipt.</p></div></div>
 
-  <div class="two" data-r><h3>What creators thought</h3><p class="body">I also asked the creators I interviewed if they’d use something like this. Here’s what a few of them said.</p></div>
+  <div class="two" data-r><h3>What creators thought</h3><p class="body">I asked the creators I interviewed if they’d use something like this.</p></div>
   <div class="quotes">
     <figure class="qa" data-r><img src="/assets/surge/brianwallack.webp" alt="@brianwallack hanging from a basketball hoop"><div><blockquote>“If instead of paying management 30% I could just pay $20/month, using it would be a no-brainer”</blockquote><figcaption><b>@brianwallack</b>, 500k+ followers</figcaption></div></figure>
     <div class="rest" data-r style="--d:1">
@@ -205,19 +207,18 @@ figcaption{font-size:14px;color:var(--dim);margin-top:12px}figcaption b{font-wei
 </style>
 <section id="design" data-t="Design">
   <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Design</h2></div>
-  <p class="lead" data-r>The part I went back to the most was <b class="k">the deal card</b>, since it’s what creators look at when they’re deciding whether to take an offer.</p>
-  <p class="body" data-r>The earlier version listed everything as text and took a while to get through. I wanted someone to be able to <b class="k">glance at a card and have a good idea of whether the offer was worth it</b>.</p>
+  <p class="lead" data-r>The part I went back to the most was <b class="k">the deal card</b>. I wanted creators to be able to <b class="k">glance at it and know if an offer was worth it</b>.</p>
   <div id="anat" data-r><svg id="wires" aria-hidden="true"></svg>
-    <div class="co t"><div id="c-dot"><h3>New offers</h3>This used to be a label with the word “New” on it. A dot takes up less room beside the brand name.</div><div id="c-ring"><h3>Time to reply</h3>The ring empties as the deadline gets closer and turns orange once there are two days left.</div><div id="c-green"><h3>Accept</h3>I made this the only solid green button because I didn’t want to rely on an icon to make it stand out.</div></div>
+    <div class="co t"><div id="c-dot"><h3>New offers</h3>A dot takes up less room than the old “New” label.</div><div id="c-ring"><h3>Time to reply</h3>The ring empties as the deadline gets closer.</div><div id="c-green"><h3>Accept</h3>This is the only solid green button on the card.</div></div>
     <div id="cardw"><div id="cardin"></div></div>
-    <div class="co"><div id="c-bar"><h3>What Surge added</h3>The green section shows how much Surge raised the price from Nike’s first offer.</div><div id="c-tear"><h3>Ticket shape</h3>I split the card like a ticket to keep the buttons separate from the details of the deal.</div></div>
+    <div class="co"><div id="c-bar"><h3>What Surge added</h3>The green section shows how much Surge raised the price.</div><div id="c-tear"><h3>Ticket shape</h3>It keeps the buttons separate from the details.</div></div>
   </div>
-  <div class="two" data-r><h3>The rest of the product</h3><p class="body">I kept everything to charcoal, white, and one green. The green is mostly saved for <b class="k">money, progress, and the main button on each screen</b>, which makes it easier to tell what needs your attention.</p></div>
+  <div class="two" data-r><h3>The rest of the product</h3><p class="body">Everything is charcoal and white, with green mostly saved for <b class="k">money, progress, and the main button on each screen</b>.</p></div>
   <div class="dec">
-    <div data-r><div class="fig"><div data-stage="Main" data-view="0,0,1440,900"></div></div><h3>Leaving empty space</h3><p>People would be coming to Surge from a crowded inbox. I gave the cards a lot of room and only put deals that need a reply on this page.</p></div>
-    <div data-r style="--d:1"><div class="fig"><div data-stage="PendingDetails" data-view="215,62,1010,631"></div></div><h3>Deal info in every pop-up</h3><p>The price and key dates sit in a dark panel on the left side, where creators can check what they’re agreeing to while they write back.</p></div>
-    <div data-r><div class="fig"><div data-stage="PendingAccept" data-view="535,335,660,412"></div></div><h3>Editing the email first</h3><p>Surge drafts the reply, but it goes out from the creator’s own address. I wanted them to be able to read it over and change anything before it’s sent.</p></div>
-    <div data-r style="--d:1"><div class="fig"><div data-stage="Main" data-view="0,88,620,387"></div></div><h3>Pending, Active, and Past</h3><p>The menu follows the stages a deal goes through, and deals move from one to the next on their own once they’re accepted or paid.</p></div>
+    <div data-r><div class="fig"><div data-stage="Main" data-view="0,0,1440,900"></div></div><h3>Leaving empty space</h3><p>People are coming from a crowded inbox, so this page only shows deals that need a reply.</p></div>
+    <div data-r style="--d:1"><div class="fig"><div data-stage="PendingDetails" data-view="215,62,1010,631"></div></div><h3>Deal info in every pop-up</h3><p>Creators can check the price and key dates while they write back.</p></div>
+    <div data-r><div class="fig"><div data-stage="PendingAccept" data-view="535,335,660,412"></div></div><h3>Editing the email first</h3><p>Surge drafts the reply, and creators can change anything before it’s sent.</p></div>
+    <div data-r style="--d:1"><div class="fig"><div data-stage="Main" data-view="0,88,620,387"></div></div><h3>Pending, Active, and Past</h3><p>The menu follows the stages a deal goes through.</p></div>
   </div>
 </section>
 
@@ -228,11 +229,9 @@ figcaption{font-size:14px;color:var(--dim);margin-top:12px}figcaption b{font-wei
 <section id="reflections" data-t="Reflections">
   <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Reflections</h2></div>
   <p class="lead" data-r>The biggest thing I took from this project was <b class="k">how easy it is to start designing before you really understand the problem</b>.</p>
-  <p class="body" data-r>We built the first version around what dashboards usually have, and it took going back to the interviews to notice it didn’t help with any of the three problems. Next time I’d <b class="k">check a layout against the research</b> before spending that long on it.</p>
-  <p class="body" data-r>I’d also <b class="k">get people clicking through screens a lot earlier</b>. Most of the feedback I got was on the concept, and it’s hard to tell from that where someone would actually get stuck.</p>
-  <p class="body" data-r>The other thing I got better at was cutting text. I’d add small explanations to a screen when part of it was confusing, and it usually worked better to <b class="k">fix the design and take the text back out</b>.</p>
-  <div class="two" data-r><h3>What’s next</h3><p class="body">Surge isn’t live at the moment. These are the things I’d want to work on before it is.</p></div>
-  <ol class="road" data-r><li><h3>Testing it with creators</h3>I want to see people use the current version, mainly to find out how comfortable they are with Surge replying to brands for them.</li><li><h3>Finishing mobile</h3>I’ve started on the mobile screens, since a lot of creators run everything from their phone.</li><li><h3>Offers outside of email</h3>Some brands reach out over DM or text, and right now Surge can only see the ones that come in by email.</li></ol>
+  <div class="two" data-r><h3>What I’d do differently</h3><p class="body">I’d check my layouts against the research sooner and <b class="k">get people clicking through screens a lot earlier</b>. Most of the feedback I got was on the concept.</p></div>
+  <div class="two" data-r><h3>What’s next</h3><p class="body">Surge isn’t live yet, and these are the things I’d work on first.</p></div>
+  <ol class="road" data-r><li><h3>Testing it with creators</h3>I want to find out how comfortable people are with Surge replying for them.</li><li><h3>Finishing mobile</h3>A lot of creators run everything from their phone.</li><li><h3>Offers outside of email</h3>Some brands reach out over DM or text, and Surge can’t see those yet.</li></ol>
 </section>
 
 <style>
@@ -242,13 +241,14 @@ figcaption{font-size:14px;color:var(--dim);margin-top:12px}figcaption b{font-wei
 #prototype{padding-bottom:96px}.bye{margin-top:104px}.bye h2{font-size:32px;margin-bottom:14px}.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:26px clamp(18px,3vw,40px);font-size:15px;position:relative;z-index:4;background:var(--bg)}footer p{font:800 22px/1 var(--head);font-synthesis:none;letter-spacing:-.04em;color:var(--ink)}footer p span{color:#C9404D}footer div{display:flex;gap:22px;flex-wrap:wrap}footer a{line-height:44px;text-underline-offset:4px}
 @media (max-width:980px){#wide{width:100%}}@media (max-width:640px){#guide{flex-wrap:wrap}#guide p{font-size:16px}#wide{width:calc(100% + 20px);margin-inline:-10px}}
+@media (min-width:620px) and (max-width:760px){.finds,.after{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}}
 </style>
 <section id="prototype" data-t="Prototype">
   <div class="open" data-r><h2><svg class="star" aria-hidden="true"><use href="#s"/></svg>Prototype</h2></div>
-  <p class="lead" data-r><b class="k">This is the actual prototype</b> with some sample deals in it. There’s a short walkthrough that goes from the first offer to getting paid, or you can skip it and click around on your own.</p>
+  <p class="lead" data-r><b class="k">This is the actual prototype</b> with some sample deals in it. There’s a short walkthrough from the first offer to getting paid, or you can click around on your own.</p>
   <div id="wide"><div id="guide" aria-live="polite"><svg class="star" aria-hidden="true"><use href="#s"/></svg><p id="gt"></p><button class="btn q" id="gb" hidden></button></div><div id="prog" aria-hidden="true"></div><div class="fig"><div id="demo"></div></div>
   <div id="also">Or go to<button class="btn q" data-to="SignUp">Onboarding</button><button class="btn q" data-to="PendingCounter">Countering an offer</button><button class="btn q" data-to="PendingHeld">Offers under the minimum</button><button class="btn q" data-to="Settings">Settings</button></div></div>
-  <div class="bye" data-r><h2>Thanks for reading</h2><p class="body">Huge thanks to Achilles, Matthew, and Saketh, who took care of the whole development side of Surge. If you have any questions about the project or just want to talk about creators and brand deals, I’d love to hear from you!</p><div class="go"><a class="btn" href="mailto:justinpilson11@gmail.com">Email me</a><a class="btn q" href="https://www.linkedin.com/in/justin-pilson">Connect on LinkedIn</a></div></div>
+  <div class="bye" data-r><h2>Thanks for reading</h2><p class="body">Huge thanks to Achilles, Matthew, and Saketh, who took care of the whole development side. If you want to talk about Surge, creators, or brand deals, I’d love to hear from you!</p><div class="go"><a class="btn" href="mailto:justinpilson11@gmail.com">Email me</a><a class="btn q" href="https://www.linkedin.com/in/justin-pilson">Connect on LinkedIn</a></div></div>
 </section>
 </main></div>
 <footer><p>contact <span>me</span></p><div><a href="https://www.linkedin.com/in/justin-pilson">LinkedIn</a><a href="mailto:justinpilson11@gmail.com">justinpilson11@gmail.com</a><a href="https://drive.google.com/file/d/1gdgLBwaRj04qK1fw4jrW-5TSiiwJyPgr/view?usp=drive_link">Resume</a></div></footer>

@@ -1221,8 +1221,9 @@ class SurgeStage {
     Object.assign(this, { host, height, onChange, view, minScale });
     this.root = host.attachShadow({ mode: 'open' });
     this.root.innerHTML = `<style>
-:host{display:block;position:relative;overflow:hidden;background:#F6F8FF}
-#fit{position:absolute;top:0;left:0;width:1440px;height:${height}px;transform-origin:0 0;--sh:${height}px;overflow-x:hidden;overflow-y:${still ? 'hidden' : 'auto'};overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:#8A9096 transparent}
+:host{color-scheme:light;display:block;position:relative;overflow:hidden;background:#F6F8FF}
+#fit{position:absolute;top:0;left:0;width:1440px;height:${height}px;transform-origin:0 0;--sh:${height}px;overflow:hidden;scrollbar-width:thin;scrollbar-color:#8A9096 transparent}
+#fit [hidden]{display:none!important}
 #fit .tour{outline:3px solid #23CE6B;outline-offset:4px;animation:tour 1.5s ease-in-out infinite}
 @keyframes tour{50%{outline-offset:10px;outline-color:rgba(35,206,107,.35)}}
 #toast{position:absolute;left:50%;bottom:44px;z-index:5;display:flex;align-items:center;gap:12px;padding:13px 20px 13px 16px;border-radius:14px;background:rgba(28,33,33,.94);color:#F6F8FF;font:600 16px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.01em;box-shadow:0 16px 40px rgba(10,14,14,.3);transform:translate(-50%,90px);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.3,1.1),opacity .3s;pointer-events:none}
@@ -1234,12 +1235,14 @@ class SurgeStage {
 ${CSS}</style><div id="fit"></div><div id="toast" role="status"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10201A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i><span></span></div>`;
     this.fit = this.root.getElementById('fit');
     this.toastEl = this.root.getElementById('toast');
+    this.fit.addEventListener('scroll', () => { if (this.fit.scrollTop) this.fit.scrollTop = 0; });
     this.root.addEventListener('click', (e) => {
       const a = e.target.closest('a');
       if (!a) return;
       e.preventDefault();
       if (still) return;
       if (a.dataset.go) this.go(a.dataset.go, a.textContent.trim());
+      else if (a.closest('[aria-label="Settings sections"]')) this.section(a);
       else this.toast('This one isn’t part of the demo');
     });
     this.root.addEventListener('click', (e) => {
@@ -1265,7 +1268,7 @@ ${CSS}</style><div id="fit"></div><div id="toast" role="status"><i><svg width="1
       return;
     }
     if (w / 1440 < this.minScale) {
-      const z = this.minScale, h = Math.min(this.height * z, 600);
+      const z = this.minScale, h = Math.round(this.height * z);
       this.scale = z;
       this.host.style.height = h + 'px';
       Object.assign(this.fit.style, { width: w / z + 'px', height: h / z + 'px', overflowX: 'auto', transform: `scale(${z})` });
@@ -1282,28 +1285,44 @@ ${CSS}</style><div id="fit"></div><div id="toast" role="status"><i><svg width="1
     this.toastEl.style.zoom = Math.max(k, 0.5);
   }
   go(name, via) {
-    const from = this.current, y = this.fit.scrollTop;
+    const from = this.current;
     const node = draw(name, {});
     this.fit.className = 'enter';
     this.fit.replaceChildren(node);
     this.current = name;
     this.toastEl.classList.remove('on');
     if (this.wide) node.style.width = '1440px';
-    const same = from && name.replace(/[A-Z][a-z]+$/, '') === from.replace(/[A-Z][a-z]+$/, '');
-    this.fit.scrollTop = same ? y : 0;
+    this.fit.scrollTop = 0;
+    this.trim();
     this.onChange && this.onChange(name, from, via);
   }
-  /* Tour: outlines the next thing to press and brings it into view inside the product. */
+  /* Anything past the bottom edge is cut off, so the Tab key skips it. */
+  trim() {
+    const end = this.fit.getBoundingClientRect().bottom;
+    this.fit.querySelectorAll('a,button,input,textarea').forEach((n) => {
+      if (n.getBoundingClientRect().top >= end) { n.tabIndex = -1; n.dataset.cut = '1'; }
+      else if (n.dataset.cut) { n.removeAttribute('tabindex'); delete n.dataset.cut; }
+    });
+  }
+  /* Settings: the side menu brings the chosen section to the top. */
+  section(a) {
+    const was = a.parentElement.querySelector('[aria-current=true]'), to = this.root.getElementById(a.getAttribute('href').slice(1));
+    if (!to || was === a) return;
+    [was.style.cssText, a.style.cssText] = [a.style.cssText, was.style.cssText];
+    was.setAttribute('aria-current', 'false'); a.setAttribute('aria-current', 'true');
+    let past = false;
+    for (const n of to.parentElement.children) { if (n === to) past = true; n.hidden = !past; }
+    this.trim();
+  }
+  /* Tour: outlines the next thing to press. On small screens it also slides sideways to it. */
   point(el) {
     this.root.querySelectorAll('.tour').forEach((n) => n.classList.remove('tour'));
     if (!el) return;
     el.classList.add('tour');
+    if (!this.wide) return;
     const f = this.fit.getBoundingClientRect(), b = el.getBoundingClientRect(), z = this.scale;
-    const top = (b.top - f.top) / z, left = (b.left - f.left) / z, H = f.height / z, W = f.width / z;
-    const go = {};
-    if (top < 90 || top + b.height / z > H - 40) go.top = this.fit.scrollTop + top - H / 2;
-    if (this.wide && (left < 0 || left + b.width / z > W)) go.left = this.fit.scrollLeft + left + b.width / z - W + 28;
-    if ('top' in go || 'left' in go) this.fit.scrollTo({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', ...go });
+    const left = (b.left - f.left) / z, W = f.width / z;
+    if (left < 0 || left + b.width / z > W) this.fit.scrollTo({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', left: this.fit.scrollLeft + left + b.width / z - W + 28 });
   }
   text(txt, sel = 'a,button') { return [...this.root.querySelectorAll(sel)].find((n) => n.textContent.trim() === txt); }
   addTag(b) {

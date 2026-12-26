@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCOA Events</title>
+<style>
+@font-face{font-family:"Noto Serif Display";src:url(../fonts/noto-serif-display-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Noto Serif Display";font-style:italic;src:url(../fonts/noto-serif-display-latin-wght-italic.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Avenir;src:url(../fonts/avenir-book.otf);font-weight:400}
+@font-face{font-family:Avenir;src:url(../fonts/avenir-medium.otf);font-weight:500}
+@font-face{font-family:Avenir;src:url(../fonts/avenir-heavy.otf);font-weight:800}
+@font-face{font-family:Avenir;src:url(../fonts/avenir-black.otf);font-weight:900}
+</style>
+<link rel="stylesheet" href="events.css">
+<!-- inside the case page this never scrolls on its own, so scrolling the page always works -->
+<style>html.fixed,html.fixed body{overflow:hidden!important}</style>
+<script>
+// tells the case page which page is showing and, on the homepage, where each section starts
+if (self !== top) {
+  document.documentElement.classList.add('fixed');
+  const tour = location.hash === '#tour', send = (m) => parent.postMessage({ scoa: true, page: 'events', tour, ...m }, '*');
+  const size = () => { const r = document.getElementById('root'); if (r && r.offsetHeight) send({ height: r.offsetHeight, stops: [...document.querySelectorAll('[data-sec]')].map((e) => [e.offsetTop, e.offsetHeight]) }); };
+  send({});
+  if (tour) {
+    document.documentElement.style.setProperty('--svh', '6.7px'); // the frame shows the full height of the page, so give the phone layout a normal screen height
+    addEventListener('load', () => { size(); setTimeout(size, 700); }); addEventListener('resize', () => requestAnimationFrame(size));
+    addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a'), to = a && a.getAttribute('href'); if (!a || /^(https?:|mailto:)/.test(to)) return; e.preventDefault(); e.stopPropagation(); send({ go: to.replace('.html', '') }); }, true);
+  }
+}
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="events.js"></script>
+</body>
+</html>
