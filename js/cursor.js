@@ -21,8 +21,7 @@
     else { mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07; }
     var z = window.__byjZ || 1;
     cur.style.transform = 'translate3d(' + (x / z).toFixed(1) + 'px,' + (y / z).toFixed(1) + 'px,0)';
-    root.style.setProperty('--mx', mx.toFixed(3));
-    root.style.setProperty('--my', my.toFixed(3));
+    // (it used to also write the mouse position onto the page every frame; nothing reads it now, and it made hovers stutter)
     window.requestAnimationFrame(loop);
   }
   window.requestAnimationFrame(loop);
