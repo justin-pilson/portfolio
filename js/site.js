@@ -3,7 +3,8 @@
 //    then they fly down into "selected work" while the rest of the homepage fades in and zooms up to the top.
 //    Nothing reloads, so the files never jump or change shape. The address changes to /home on its own.
 // 2. Case videos: each card shows its logo; on hover the video plays, rests on the logo for 3 seconds, and repeats.
-// 3. The heading glimmer and the barcode scan play out in full once a hover starts them.
+// 3. The heading glimmer and the barcode scan play out in full once a hover starts them. The glimmer also plays
+//    once when the homepage first shows: on load, after the fly-in, or after coming back to it.
 (function () {
   var html = document.documentElement;
   var root = document.querySelector('.rt');
@@ -135,6 +136,7 @@
         root.classList.remove('intro');
         // if the mouse is already resting on a case card, its video starts now
         cards.forEach(function (c) { if (c.matches(':hover')) c.dispatchEvent(new Event('mouseenter')); });
+        loadGlimmer(150);
       };
       Promise.all(flights.map(function (a) { return a.finished; })).then(function () {
         var z = wrap.animate([{ transform: small }, { transform: 'none' }], { duration: 1000, delay: 90, easing: 'cubic-bezier(.66,0,.18,1)', fill: 'forwards' });
@@ -158,7 +160,7 @@
       // phones: a quick fade instead of the fly-in
       if (window.innerWidth / (window.__byjZ || 1) < 900 || !root.animate) {
         welcome.classList.add('fading');
-        window.setTimeout(goHome, 400);
+        window.setTimeout(function () { goHome(); loadGlimmer(250); }, 400);
         return;
       }
       // the folder opens and lifts the files out, then they fly down into the homepage
@@ -173,7 +175,7 @@
     // the browser's back and forward buttons move between the welcome screen and the homepage
     window.addEventListener('popstate', function () {
       busy = false;
-      if (onHomePath()) { if (html.classList.contains('welcoming')) showHome(); }
+      if (onHomePath()) { if (html.classList.contains('welcoming')) { showHome(); loadGlimmer(300); } }
       else showWelcome();
     });
   }
@@ -247,10 +249,22 @@
   // ---------- 3. hover effects that play out in full ----------
   // The glimmer on "hi, i'm justin" and the barcode scan start on hover, then finish even if the mouse moves away.
   // Hovering adds .play; it comes off once the effect is done (glimmer and twinkle 1.7s, scan 1.3s), ready for the next hover.
-  document.addEventListener('mouseover', function (e) {
-    var el = e.target && e.target.closest ? e.target.closest('.l1, .bsw') : null;
-    if (!el || el.classList.contains('play') || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+  function playOnce(el) {
+    if (!el || el.classList.contains('play')) return;
     el.classList.add('play');
     window.setTimeout(function () { el.classList.remove('play'); }, el.classList.contains('l1') ? 1750 : 1400);
+  }
+  function loadGlimmer(wait) {
+    if (still.matches) return;
+    window.setTimeout(function () { playOnce(root.querySelector('.l1')); }, wait);
+  }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('.l1, .bsw') : null;
+    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+    playOnce(el);
   });
+  // a straight visit to /home: wait for the fonts so the shine runs over the real lettering
+  if (!html.classList.contains('welcoming')) {
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { loadGlimmer(450); });
+  }
 })();
