@@ -16,6 +16,7 @@ On computers, the homepage scales as a whole to fit the window (it's laid out fo
 - `js/` the page scripts: `cursor.js` (custom cursor) and `site.js` (welcome screen, fly-in, back button, case videos on hover).
 - `assets/` pictures, logos, tool icons, and case videos.
 - `assets/surge/` everything the Surge case study uses, including its two videos (`surge-video.mp4` and `surge-video-phone.mp4`).
+- `favicon.svg`, `favicon.ico`, and `apple-touch-icon.png` are the "jp" folder icon for browser tabs and phone home screens. If you swap them, bump the `?v=2` in each page's `<head>` so browsers fetch the new one.
 - `vercel.json` turns on clean addresses (so `/surge` works without `.html`) and sends `/home` to the same page as `/`.
 
 ## Deploying on Vercel
