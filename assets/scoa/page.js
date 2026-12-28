@@ -180,7 +180,9 @@ const steps = (pin, opts, size, show, move) => { // show(i): a new step is on. m
 };
 {
   const layers = [...$('ver').children];
-  steps($('p-vers'), [['The network map', 'It shows everything at once. The roles are dots without names, so you’d have to hover over every one.'], ['The hub', 'The two big choices are clearer, but the roles are still unnamed dots around the outside.'], ['The route planner', 'It asks for one thing at a time, and every option has a name and a short description.']], () => $('ver').offsetHeight, (i) => layers.forEach((l, j) => l.classList.toggle('on', j === i)));
+  const rounds = all('#ev > div');
+  steps($('p-ev'), [['Round one', 'All three looked too generic, like they could be for any club.'], ['Round two', 'I pushed the theme a lot further, and it got so busy that it was distracting.'], ['The final one', 'I simplified it so the events are what you notice.']], () => $('ev').offsetHeight, (i) => rounds.forEach((l, j) => l.classList.toggle('on', j === i)));
+  steps($('p-vers'), [['The network map', 'It follows Ewan’s chart. The roles are dots without names, so you’d have to hover over every one.'], ['The hub', 'The two big choices are clearer, but the roles are still unnamed dots around the outside.'], ['The route planner', 'It asks for one thing at a time, and every option has a name and a short description.']], () => $('ver').offsetHeight, (i) => layers.forEach((l, j) => l.classList.toggle('on', j === i)));
 }
 
 /* ---------- The real homepage, moving from section to section ---------- */
@@ -190,7 +192,7 @@ const steps = (pin, opts, size, show, move) => { // show(i): a new step is on. m
   const spot = (i) => { const k = fig.clientWidth / base(), H = fig.clientHeight, [t, h] = stops[i]; return clamp(h * k > H ? t * k : (t + h / 2) * k - H / 2, 0, tall * k - H); };
   const aim = (jump) => { const i = Math.min(4, Math.floor(f)), r = held ? clamp((f - i - 0.62) / 0.38) : 0, e = r < 0.5 ? 4 * r * r * r : 1 - Math.pow(-2 * r + 2, 3) / 2; want = i < 4 ? spot(i) + (spot(i + 1) - spot(i)) * e : spot(4); if (jump) now = want; cancelAnimationFrame(id); go(); };
   const go = () => { now += (want - now) * 0.22; if (Math.abs(want - now) < 0.4) now = want; fig.style.setProperty('--ty', (-now).toFixed(1)); if (now !== want) id = requestAnimationFrame(go); };
-  steps($('p-tour'), [['What is SCOA?', 'Two words and a container set the theme.' + (matchMedia('(hover:hover)').matches ? ' Hover over it to look inside.' : '')], ['What does it do?', 'The same container opens up, and each box is a type of event.'], ['What’s coming up?', 'Upcoming events are stops on a track, in order.'], ['Who runs it?', 'The execs shuffle every few seconds, or when you press the button.'], ['Where could it lead?', 'Four roles sit on a pallet rack, and the forklift takes you to the rest.']], () => fig.offsetHeight, () => {}, (x, h) => { f = x; held = h; aim(); });
+  steps($('p-tour'), [['What is SCOA?', 'Two words and a container set the theme.' + (matchMedia('(hover:hover)').matches ? ' Hover over it to look inside.' : '')], ['What does it do?', 'The same container opens up, and each box is a type of event.'], ['What’s coming up?', 'Upcoming events are stops on a track, in order.'], ['Who runs it?', 'Only showing a few execs felt unfair, so the cards shuffle through the whole team.'], ['Where could it lead?', 'Four roles are enough for a preview, and the forklift takes you to the rest.']], () => fig.offsetHeight, () => {}, (x, h) => { f = x; held = h; aim(); });
   addEventListener('message', (e) => {
     if (e.source !== fr.contentWindow || !e.data?.scoa) return;
     if (e.data.stops?.length >= 5) { stops = e.data.stops; if (Math.abs(e.data.height - tall) > 2) { tall = e.data.height; lay(); } else aim(); }
@@ -200,7 +202,7 @@ const steps = (pin, opts, size, show, move) => { // show(i): a new step is on. m
 }
 
 /* ---------- Four pages in container windows ---------- */
-$('fleet').innerHTML = [['home', 'Home', 'A crane and a container', 26], ['events', 'Events', 'A track with stops', 18], ['team', 'Team', 'Warehouse aisles', 24], ['careers', 'Careers', 'A route with a ticket', 11]].map(([k, n, d, t]) => `<a href="#s-${k}"><div class="win"><div><img src="/assets/scoa/tall-${k}.webp" alt="The ${n} page, scrolling" style="--s:${t}s"></div></div><h3>${n}</h3>${d}</a>`).join('');
+$('fleet').innerHTML = [['home', 'Home', 'A crane and a container', 26], ['events', 'Events', 'Dates on containers', 18], ['team', 'Team', 'Warehouse aisles', 24], ['careers', 'Careers', 'A route with a ticket', 11]].map(([k, n, d, t]) => `<a href="#s-${k}"><div class="win"><div><img src="/assets/scoa/tall-${k}.webp" alt="The ${n} page, scrolling" style="--s:${t}s"></div></div><h3>${n}</h3>${d}</a>`).join('');
 
 /* ---------- The team on a conveyor belt ---------- */
 {
@@ -222,7 +224,8 @@ $('fleet').innerHTML = [['home', 'Home', 'A crane and a container', 26], ['event
 
 /* ---------- Pay at four points ---------- */
 {
-  const st = ['Starting out', 'A few years in', 'Later on', 'At the top'];
+  const alts = { 'Port Operations Coordinator': ['Terminal Operations Coordinator', 'Marine Terminal Coordinator'], 'Terminal Operations Manager': ['Terminal Superintendent', 'Port Operations Manager'], 'Director of Terminal Operations': ['Director of Port Operations', 'Terminal General Manager'], 'Vice President, Operations': ['Chief Operating Officer', 'Vice President, Terminal Operations'], 'Data Analyst': ['Reporting Analyst', 'Insights Analyst'], 'Senior Data Analyst': ['Lead Data Analyst', 'Senior Insights Analyst'], 'Analytics Manager': ['Data Analytics Manager', 'Insights Manager'], 'Director of Analytics': ['Head of Analytics', 'Director of Insights'], 'Sourcing Analyst': ['Procurement Analyst', 'Sourcing Specialist'], 'Category Manager': ['Sourcing Manager', 'Category Lead'], 'Director of Strategic Sourcing': ['Head of Sourcing', 'Director of Category Management'], 'Chief Procurement Officer': ['Vice President, Procurement', 'Chief Purchasing Officer'], 'Freight Broker': ['Freight Agent', 'Carrier Sales Representative'], 'Senior Freight Broker': ['Senior Freight Agent'], 'Brokerage Manager': ['Freight Brokerage Manager', 'Brokerage Team Lead'], 'Director of Brokerage': ['Head of Brokerage', 'Director of Freight Brokerage'], Consultant: ['Associate', 'Analyst'], 'Senior Consultant': ['Senior Associate'], 'Senior Manager': ['Associate Director', 'Principal'], Partner: ['Managing Director'] };
+  let turn = [0, 0, 0, 0], last = -1; const names = (i, small) => { const t = data[pick][i + 1][0]; return [t, ...(alts[t] || []).filter((a) => !small || a.split(' ').every((w) => w.length < 14))]; };
   const data = [['Port Operations', ['Port Operations Coordinator', 72], ['Terminal Operations Manager', 130], ['Director of Terminal Operations', 185], ['Vice President, Operations', 270]], ['Data Analyst', ['Data Analyst', 85], ['Senior Data Analyst', 120], ['Analytics Manager', 170], ['Director of Analytics', 230]], ['Strategic Sourcing', ['Sourcing Analyst', 80], ['Category Manager', 130], ['Director of Strategic Sourcing', 200], ['Chief Procurement Officer', 330]], ['Freight Broker', ['Freight Broker', 70], ['Senior Freight Broker', 110], ['Brokerage Manager', 165], ['Director of Brokerage', 230]], ['Operations Consulting', ['Consultant', 90], ['Senior Consultant', 125], ['Senior Manager', 200], ['Partner', 400]]];
   const box = document.querySelector('#ladder .pick'), svg = $('lad'); box.innerHTML = data.map(([n], i) => `<button type="button" aria-pressed="${!i}">${n}</button>`).join('');
   let now = data[0].slice(1).map((d) => d[1] * 0), pick = 0, id = 0;
@@ -233,14 +236,27 @@ $('fleet').innerHTML = [['home', 'Home', 'A crane and a container', 26], ['event
     let d = `M0 ${y(0)}`, bars = '', txt = '';
     vals.forEach((n, i) => { const a = x(i), b = y(n), r = Math.min(14, Math.max(0, (i ? y(vals[i - 1]) - b : y(0) - b) / 2)); d += i ? `H${a - r}Q${a} ${y(vals[i - 1])} ${a} ${y(vals[i - 1]) - r}V${b + r}Q${a} ${b} ${a + r} ${b}` : `H${a - 0.01}V${b + r}Q${a} ${b} ${a + r} ${b}`;
       const nCr = Math.max(0, Math.round((y(0) - b) / 22)); for (let k = 0; k < nCr; k++) bars += `<rect x="${a + 4}" y="${y(0) - (k + 1) * 22 + 2}" width="${c - 8}" height="20" rx="3" fill="rgba(255,253,241,${k % 2 ? 0.05 : 0.085})"/>`;
-      txt += `<text x="${a + 18}" y="${b - 14}" font-size="${small ? 21 : 34}" font-weight="900" letter-spacing="-1" fill="${i === 3 ? Y : C}">$${Math.round(n)}k</text><text x="${a + (small ? 4 : 14)}" y="${H - 74}" font-size="${small ? 11.5 : 14}" fill="${C}" opacity=".62">${small ? st[i].replace(' in', '') : st[i]}</text>` + wrap(data[pick][i + 1][0], small ? 11 : 20).map((l, k) => `<text x="${a + (small ? 4 : 14)}" y="${H - 52 + k * (small ? 15 : 19)}" font-size="${small ? 12 : 15.5}" font-weight="800" fill="${C}">${l}</text>`).join(''); });
+      txt += `<text x="${a + 18}" y="${b - 14}" font-size="${small ? 21 : 34}" font-weight="900" letter-spacing="-1" fill="${i === 3 ? Y : C}">$${Math.round(n)}k</text>${names(i, small).map((_, k, l) => `<rect x="${a + (small ? 4 : 14) + k * 13}" y="${H - 84}" width="9" height="4" rx="2" fill="${k === turn[i] % l.length ? Y : C}" opacity="${k === turn[i] % l.length ? 1 : 0.3}"/>`).join('')}<g class="${i === last ? 'flip' : ''}">` + wrap(names(i, small)[turn[i] % names(i, small).length], small ? 11 : 20).map((l, k) => `<text x="${a + (small ? 4 : 14)}" y="${H - 52 + k * (small ? 15 : 19)}" font-size="${small ? 12 : 15.5}" font-weight="800" fill="${C}">${l}</text>`).join('') + '</g>'; });
     d += `H${W}`;
     svg.innerHTML = bars + `<path d="M0 ${y(0)}H${W}" stroke="rgba(255,253,241,.25)"/>` + `<path d="${d}" fill="none" stroke="#0a241b" stroke-width="9"/><path d="${d}" fill="none" stroke="${Y}" stroke-width="4.5" stroke-dasharray="13 8"/>` + vals.map((n, i) => `<circle cx="${x(i) + 18}" cy="${y(n)}" r="7" fill="${i === 3 ? Y : G}" stroke="${i === 3 ? '#0a241b' : C}" stroke-width="3"/>`).join('') + txt;
   };
-  const go = (n) => { pick = n; $('lname').textContent = data[n][0]; all('button', box).forEach((b, j) => b.setAttribute('aria-pressed', j === n)); const a = [...now], e = data[n].slice(1).map((d) => d[1]), t0 = performance.now(); svg.setAttribute('aria-label', `${data[n][0]}: ` + data[n].slice(1).map((d) => `${d[0]} $${d[1]}k`).join(', ')); cancelAnimationFrame(id); const f = (t) => { const k = calm ? 1 : clamp((t - t0) / 700), z = 1 - Math.pow(1 - k, 4); now = a.map((v, i) => v + (e[i] - v) * z); draw(now); if (k < 1) id = requestAnimationFrame(f); }; f(t0); };
+  const go = (n) => { pick = n; turn = [0, 0, 0, 0]; last = -1; $('lname').textContent = data[n][0]; all('button', box).forEach((b, j) => b.setAttribute('aria-pressed', j === n)); const a = [...now], e = data[n].slice(1).map((d) => d[1]), t0 = performance.now(); svg.setAttribute('aria-label', `${data[n][0]}: ` + data[n].slice(1).map((d) => `${d[0]} $${d[1]}k`).join(', ')); cancelAnimationFrame(id); const f = (t) => { const k = calm ? 1 : clamp((t - t0) / 700), z = 1 - Math.pow(1 - k, 4); now = a.map((v, i) => v + (e[i] - v) * z); draw(now); if (k < 1) id = requestAnimationFrame(f); }; f(t0); };
   $('lname').textContent = data[0][0]; draw(now);
   box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(all('button', box).indexOf(b)); });
-  once(svg, () => go(0), { threshold: 0.4 }); new ResizeObserver(() => draw(now)).observe(svg);
+  once(svg, () => go(0), { threshold: 0.4 }); new ResizeObserver(() => { last = -1; draw(now); }).observe(svg);
+  let seen = false; new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.3 }).observe(svg);
+  if (!calm) setInterval(() => { if (!seen || now[0] !== data[pick][1][1]) return; last = (last + 1) % 4; turn[last]++; draw(now); }, 1500);
+}
+
+/* ---------- Placing the words: the same three pieces, moved around ---------- */
+{
+  const w = $('words'), box = document.querySelector('#tries .tri');
+  box.innerHTML = [['First try', '“moves.” ran right into the container.'], ['Second try', 'Everything fit, but the container got too small.'], ['The final one', 'The words go in opposite corners, so the container can be big on any screen.']].map(([a, b], i) => `<button type="button" aria-pressed="${i === 2}"><b>${a}</b>${b}</button>`).join('');
+  const bs = all('button', box); let i = 2, auto = !calm, on = false;
+  const go = (n) => { i = n; w.dataset.s = n; bs.forEach((b, j) => b.setAttribute('aria-pressed', j === n)); };
+  bs.forEach((b, n) => b.addEventListener('click', () => { auto = false; go(n); }));
+  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was && auto) go(0); }, { threshold: 0.5 }).observe(w);
+  setInterval(() => { if (auto && on) go((i + 1) % 3); }, 2800);
 }
 
 /* ---------- Squint test ---------- */
