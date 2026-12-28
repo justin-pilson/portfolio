@@ -102,7 +102,7 @@ nav .nl:hover::before{opacity:1;transform:scale(1)}
 @keyframes tswing{0%{transform:rotate(0)}22%{transform:rotate(16deg)}48%{transform:rotate(-10deg)}72%{transform:rotate(5deg)}100%{transform:rotate(0)}}
 .mlab span{transition:color .3s}.mf:hover .mlab span:last-child{color:var(--accent)!important}
 .bcw{position:relative;display:block;overflow:hidden}.bcw::after{content:"";position:absolute;top:-2px;bottom:-2px;left:0;width:2px;border-radius:1px;background:var(--accent);box-shadow:0 0 8px 1px var(--accent);opacity:0}
-.bsw.play .bcw::after{animation:bscan 1.15s cubic-bezier(.45,0,.55,1) .15s}
+.bsw.play .bcw::after{animation:bscan .7s cubic-bezier(.45,0,.55,1) .08s}
 @keyframes bscan{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 2px);opacity:0}}
 footer a{background:linear-gradient(var(--accent),var(--accent)) 0 calc(100% - 8px)/0 1px no-repeat;transition:background-size .45s cubic-bezier(.2,.9,.3,1),color .3s}footer a:hover{background-size:100% 1px;color:#fff}
 

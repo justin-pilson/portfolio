@@ -249,11 +249,11 @@
 
   // ---------- 3. hover effects that play out in full ----------
   // The glimmer on "hi, i'm justin" and the barcode scan start on hover, then finish even if the mouse moves away.
-  // Hovering adds .play; it comes off once the effect is done (glimmer and twinkle 1.7s, scan 1.3s), ready for the next hover.
+  // Hovering adds .play; it comes off once the effect is done (glimmer and twinkle 1.7s, scan 0.8s), ready for the next hover.
   function playOnce(el) {
     if (!el || el.classList.contains('play')) return;
     el.classList.add('play');
-    window.setTimeout(function () { el.classList.remove('play'); }, el.classList.contains('l1') ? 1750 : 1400);
+    window.setTimeout(function () { el.classList.remove('play'); }, el.classList.contains('l1') ? 1750 : 900);
   }
   function loadGlimmer(wait) {
     window.setTimeout(cueCheck, wait);
