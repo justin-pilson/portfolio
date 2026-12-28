@@ -133,6 +133,11 @@ footer a{background:linear-gradient(var(--accent),var(--accent)) 0 calc(100% - 8
 .scl{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.55);transition:color .3s;white-space:nowrap}
 .scue:hover .scc{border-color:var(--accent);background-color:var(--accent);transform:scale(1.08)}
 .scue:hover .scl{color:#ffffff}
+
+.nd{color:rgba(255,255,255,.72);transition:color .25s,padding .35s cubic-bezier(.2,.9,.3,1.2)!important}
+.nd::after{content:"";position:absolute;left:10px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(0);transition:transform .35s cubic-bezier(.2,.9,.3,1.5),opacity .2s}
+.nd:hover{color:#ffffff;padding-left:22px!important;padding-right:14px!important}
+.nd:hover::after{opacity:1;transform:none}
 .lg{display:block;background:currentColor;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .lg-figma{-webkit-mask-image:url(/assets/tools/figma.svg);mask-image:url(/assets/tools/figma.svg)}
 .lg-photoshop{-webkit-mask-image:url(/assets/tools/photoshop.svg);mask-image:url(/assets/tools/photoshop.svg)}
@@ -309,9 +314,9 @@ html.welcoming .scue{display:none}
 <header style="position: relative; z-index: 6; display: flex; justify-content: space-between; align-items: center; padding: 26px 0">
 <a href="/" class="lg0" data-cursor="folder" aria-label="Back to the welcome page" style="display: block; padding: 8px 0"><img src="/assets/logos/byjustin.svg" alt="byjustin." style="display: block; width: 96px; height: auto"><span class="lgsp a" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" style="display: block"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z" fill="currentColor"></path></svg></span><span class="lgsp b" aria-hidden="true"><svg viewBox="0 0 24 24" width="6" height="6" style="display: block"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z" fill="currentColor"></path></svg></span></a>
 <nav aria-label="Main" style="display: flex; gap: 4px; padding: 5px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(18,18,18,0.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px)">
-<a href="#work" class="nl" data-cursor="folder" style="padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: 14px">work</a>
-<a href="https://byjustin.ca/about" target="_blank" rel="noopener" class="nl" data-cursor="folder" style="padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: 14px">about</a>
-<a href="https://drive.google.com/file/d/1gdgLBwaRj04qK1fw4jrW-5TSiiwJyPgr/view?usp=drive_link" target="_blank" rel="noopener" class="nl" data-cursor="folder" style="padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: 14px">resume</a>
+<a href="#work" class="nl nd" data-cursor="folder" style="padding: 12px 18px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px; letter-spacing: 0.01em">work</a>
+<a href="https://byjustin.ca/about" target="_blank" rel="noopener" class="nl nd" data-cursor="folder" style="padding: 12px 18px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px; letter-spacing: 0.01em">about</a>
+<a href="https://drive.google.com/file/d/1gdgLBwaRj04qK1fw4jrW-5TSiiwJyPgr/view?usp=drive_link" target="_blank" rel="noopener" class="nl nd" data-cursor="folder" style="padding: 12px 18px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 12.5px; letter-spacing: 0.01em">resume</a>
 </nav>
 </header>
 <section class="g12" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; min-height: 760px">
