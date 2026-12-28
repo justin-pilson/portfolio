@@ -5,6 +5,7 @@
 // 2. Case videos: each card shows its logo; on hover the video plays, rests on the logo for 3 seconds, and repeats.
 // 3. The heading glimmer and the barcode scan play out in full once a hover starts them. The glimmer also plays
 //    once when the homepage first shows: on load, after the fly-in, or after coming back to it.
+// 4. A small "selected work" cue at the bottom of the first screen, until the work section is in view.
 (function () {
   var html = document.documentElement;
   var root = document.querySelector('.rt');
@@ -255,6 +256,7 @@
     window.setTimeout(function () { el.classList.remove('play'); }, el.classList.contains('l1') ? 1750 : 1400);
   }
   function loadGlimmer(wait) {
+    window.setTimeout(cueCheck, wait);
     if (still.matches) return;
     window.setTimeout(function () { playOnce(root.querySelector('.l1')); }, wait);
   }
@@ -262,6 +264,20 @@
     var el = e.target && e.target.closest ? e.target.closest('.l1, .bsw') : null;
     if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
     playOnce(el);
+  });
+  // ---------- 4. the "selected work" cue ----------
+  // It sits at the bottom of the first screen only while the work section is still out of sight, then fades away.
+  var cue = root.querySelector('.scue'), workHead = root.querySelector('#work h2');
+  function cueCheck() {
+    if (!cue || !workHead) return;
+    var show = !html.classList.contains('welcoming') && window.scrollY < 40 && workHead.getBoundingClientRect().top > window.innerHeight - 8;
+    html.classList.toggle('cue-on', show);
+  }
+  window.addEventListener('scroll', cueCheck, { passive: true });
+  window.addEventListener('resize', cueCheck);
+  if (cue) cue.addEventListener('click', function (e) {
+    e.preventDefault();
+    root.querySelector('#work').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
   });
   // a straight visit to /home: wait for the fonts so the shine runs over the real lettering
   if (!html.classList.contains('welcoming')) {
